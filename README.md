@@ -12,18 +12,24 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 
 ## Inhoud
 
-| Bestand | Wetgeving | Franse tegenhanger | Tests |
+| Module | Wetgeving | Franse tegenhanger | Tests |
 |---|---|---|---|
-| [`personenbelasting_2026.catala_en`](personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | 3 |
-| [`erfrecht_reserve.catala_en`](erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | 4 |
+| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) |
+| [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) |
+
+De mappen volgen de aanbevolen projectstructuur uit het
+[Catala Book](https://book.catala-lang.org/en/3-1-directory-config.html):
+wetgeving in `src/` (elk bestand een Catala-module), tests apart in `tests/`,
+en een `clerk.toml` die beide samenbrengt.
 
 ### Afbakening
 
 - **Personenbelasting:** alleenstaande zonder personen ten laste. Het
   vertrekpunt is het belastbaar inkomen. Huwelijksquotiënt,
   belastingverminderingen, gewestelijke opcentiemen en gemeentebelasting
-  vallen erbuiten. De belastingvrije som van 11.550 euro volgt uit de wet van
-  15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
+  vallen erbuiten, net als het terugbetaalbaar belastingkrediet voor
+  kinderen (art. 134 §3). Alle bedragen zijn nagekeken in de geïndexeerde
+  tekst van het WIB 92 voor inkomsten 2026 op FisconetPlus.
 - **Erfrecht:** de reserve van afstammelingen en van de langstlevende
   echtgenoot, met plaatsvervulling. Inkorting (art. 4.150), aanrekening
   (art. 4.146) en de regel voor feitelijk gescheiden echtgenoten
@@ -37,9 +43,7 @@ Installeer Catala 1.3 via [CatalaLang/installers](https://github.com/CatalaLang/
 (voor Windows: het `.msi`-bestand). Daarna:
 
 ```sh
-clerk typecheck personenbelasting_2026.catala_en
-clerk test personenbelasting_2026.catala_en
-clerk test erfrecht_reserve.catala_en
+clerk test
 ```
 
 Met eigen cijfers rekenen (Windows PowerShell):
@@ -52,11 +56,13 @@ Met eigen cijfers rekenen (Windows PowerShell):
 Eén scope uitvoeren, bijvoorbeeld:
 
 ```sh
-clerk run erfrecht_reserve.catala_en --scope=TestDrieKinderen
+clerk run tests/test_erfrecht_reserve.catala_en --scope=TestDrieKinderen
 ```
 
 ## Bronnen
 
+- Fiscale wetteksten: [FisconetPlus](https://eservices.minfin.fgov.be/myminfin-web/pages/fisconet)
+  (WIB 92 per inkomstenjaar, met geïndexeerde bedragen) en het Belgisch Staatsblad.
 - Wetteksten: geconsolideerde versies op [Justel](https://www.ejustice.just.fgov.be)
   (zonder authentieke waarde). Voor de geïndexeerde fiscale bedragen ook
   Wikifin (FSMA) en vakpublicaties; elk bestand vermeldt zijn eigen bronnen.

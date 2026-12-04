@@ -1,0 +1,131 @@
+> Module Personenbelasting_2026
+
+# Belgische personenbelasting – proof of concept
+
+Inkomstenjaar 2026 (aanslagjaar 2027), federale basisbelasting volgens het
+Wetboek van de inkomstenbelastingen 1992 (WIB 92).
+
+**Afbakening (bewust klein gehouden):**
+
+- één alleenstaande belastingplichtige, zonder personen ten laste;
+- vertrekpunt is het *belastbaar inkomen* (beroepskosten, aftrekken enz. al verrekend);
+- geen huwelijksquotiënt, geen belastingverminderingen, geen opsplitsing
+  federaal/gewestelijk, geen gemeentebelasting;
+- bedragen in euro (Catala's Engelse syntax schrijft geld als `$`).
+
+**Bron voor alle bedragen:** de geïndexeerde tekst van art. 130, 131 en 134
+WIB 92 voor inkomsten 2026 / aanslagjaar 2027 op FisconetPlus (FOD
+Financiën), geraadpleegd op 4 december 2026. Voor art. 131 ook de wet van
+15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
+
+```catala-metadata
+declaration scope Personenbelasting:
+  input belastbaar_inkomen content money
+  output belasting_volgens_schijven content money
+  context output belastingvrije_som content money
+  output belasting_op_belastingvrije_som content money
+  output vermindering_belastingvrije_som content money
+  output basisbelasting content money
+```
+
+## Artikel 130 WIB 92 – belastingschijven
+
+Volgens FisconetPlus (art. 130 WIB 92, inkomsten 2026) wordt de
+basisbelasting bepaald op:
+
+- 25 % op de schijf tot 16.720 euro;
+- 40 % op de schijf van 16.720 tot 29.510 euro;
+- 45 % op de schijf van 29.510 tot 51.070 euro;
+- 50 % op het gedeelte boven 51.070 euro.
+
+```catala
+scope Personenbelasting:
+  definition belasting_volgens_schijven equals
+    if belastbaar_inkomen <= $16,720 then
+      belastbaar_inkomen * 25%
+    else if belastbaar_inkomen <= $29,510 then
+      $4,180 + (belastbaar_inkomen - $16,720) * 40%
+    else if belastbaar_inkomen <= $51,070 then
+      $9,296 + (belastbaar_inkomen - $29,510) * 45%
+    else
+      $18,998 + (belastbaar_inkomen - $51,070) * 50%
+```
+
+Toelichting bij de vaste bedragen: 4.180 = 25 % van 16.720;
+9.296 = 4.180 + 40 % van 12.790; 18.998 = 9.296 + 45 % van 21.560.
+
+## Artikel 131 WIB 92 – belastingvrije som
+
+Elke belastingplichtige heeft recht op een belastingvrij basisbedrag.
+
+**Wettekst (gecontroleerd):** art. 2, 1° van de wet van 15 juli 2026 tot
+hervorming van de personenbelasting (BS 29 juli 2026, p. 40196–40197) vervangt in
+art. 131, eerste lid, het bedrag "4.785 euro" door "4.945 euro". Volgens
+art. 4 van die wet geldt dat vanaf aanslagjaar 2027. Daarna volgen 4.990
+(AJ 2028), 5.070 (AJ 2029), 5.840 (AJ 2030) en 6.230 euro (AJ 2031),
+vóór indexering.
+
+**Geïndexeerd bedrag:** FisconetPlus (art. 131 WIB 92, inkomsten 2026):
+"een basisbedrag van 11.550 euro (geïndexeerd bedrag)". De verhoging met
+2.030 euro voor een gehandicapte belastingplichtige valt buiten dit model.
+
+De belastingvrije som is een `context`-variabele: standaard 11.550 euro, maar
+een andere scope (later: toeslagen voor kinderen, art. 132) kan ze verhogen.
+
+```catala
+scope Personenbelasting:
+  definition belastingvrije_som equals $11,550
+```
+
+## Artikel 134 WIB 92 – belasting op de belastingvrije som
+
+§2 (FisconetPlus, inkomsten 2026): de overeenkomstig artikel 130 berekende
+basisbelasting wordt verminderd met de belasting op de belastingvrije som.
+Die belasting wordt bepaald op:
+
+- 25 % voor de schijf van de belastingvrije som van 0,01 tot 11.750 euro;
+- 30 % voor de schijf van 11.750 tot 16.720 euro;
+- 40 % voor de schijf van 16.720 tot 27.860 euro;
+- 45 % voor de schijf van 27.860 tot 51.070 euro;
+- 50 % voor de schijf boven 51.070 euro.
+
+Dat aparte barema verdwijnt vanaf aanslagjaar 2030 (art. 10, b) en art. 13
+van de wet van 15 juli 2026). Vaste bedragen: 2.937,50 = 25 % van 11.750;
+4.428,50 = 2.937,50 + 30 % van 4.970; 8.884,50 = 4.428,50 + 40 % van 11.140;
+19.329 = 8.884,50 + 45 % van 23.210.
+
+```catala
+scope Personenbelasting:
+  assertion belastbaar_inkomen >= $0
+  assertion belastingvrije_som >= $0
+
+  definition belasting_op_belastingvrije_som equals
+    if belastingvrije_som <= $11,750 then
+      belastingvrije_som * 25%
+    else if belastingvrije_som <= $16,720 then
+      $2,937.50 + (belastingvrije_som - $11,750) * 30%
+    else if belastingvrije_som <= $27,860 then
+      $4,428.50 + (belastingvrije_som - $16,720) * 40%
+    else if belastingvrije_som <= $51,070 then
+      $8,884.50 + (belastingvrije_som - $27,860) * 45%
+    else
+      $19,329 + (belastingvrije_som - $51,070) * 50%
+```
+
+§3 zet het deel dat niet van de basisbelasting kan worden afgetrokken alleen
+om in een terugbetaalbaar belastingkrediet voor zover het betrekking heeft
+op toeslagen voor kinderen ten laste (art. 132, eerste lid, 1° tot 6°). Voor
+een alleenstaande zonder kinderen gaat dat deel verloren: de vermindering is
+begrensd tot de basisbelasting. Het belastingkrediet zit niet in dit model.
+
+```catala
+scope Personenbelasting:
+  definition vermindering_belastingvrije_som equals
+    if belasting_op_belastingvrije_som > belasting_volgens_schijven then
+      belasting_volgens_schijven
+    else
+      belasting_op_belastingvrije_som
+
+  definition basisbelasting equals
+    belasting_volgens_schijven - vermindering_belastingvrije_som
+```

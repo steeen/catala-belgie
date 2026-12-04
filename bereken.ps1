@@ -34,7 +34,7 @@ if ($Model -eq 'belasting') {
   if (-not $Inkomen) { throw 'Geef minstens één belastbaar inkomen op, bv. .\bereken.ps1 belasting 45000' }
   foreach ($i in $Inkomen) {
     Write-Host "`nBelastbaar inkomen: $($i.ToString('N2'))" -ForegroundColor Cyan
-    Invoke-Catala 'personenbelasting_2026.catala_en' 'Personenbelasting' @{ belastbaar_inkomen = $i }
+    Invoke-Catala 'src/personenbelasting_2026.catala_en' 'Personenbelasting' @{ belastbaar_inkomen = $i }
   }
 }
 else {
@@ -45,7 +45,7 @@ else {
   1..$VerworpenZonderOpvolgers | Where-Object { $VerworpenZonderOpvolgers -gt 0 } | ForEach-Object { $lijst += @{ heeft_verworpen = $true; wordt_vertegenwoordigd = $false } }
   1..$VerworpenMetOpvolgers | Where-Object { $VerworpenMetOpvolgers -gt 0 } | ForEach-Object { $lijst += @{ heeft_verworpen = $true; wordt_vertegenwoordigd = $true } }
   Write-Host ("`nRekenboedel {0}, {1} kind(eren), echtgenoot: {2}" -f $Rekenboedel.ToString('N2'), $Kinderen, [bool]$Echtgenoot) -ForegroundColor Cyan
-  Invoke-Catala 'erfrecht_reserve.catala_en' 'VoorbehoudenErfdeel' @{
+  Invoke-Catala 'src/erfrecht_reserve.catala_en' 'VoorbehoudenErfdeel' @{
     kinderen                        = [object[]]$lijst
     langstlevende_echtgenoot        = [bool]$Echtgenoot
     rekenboedel                     = $Rekenboedel

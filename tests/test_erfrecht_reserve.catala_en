@@ -1,0 +1,74 @@
+> Using Erfrecht_reserve
+
+# Tests voor erfrecht_reserve
+
+```catala
+#[test]
+declaration scope TestDrieKinderen:
+  output berekening content Erfrecht_reserve.VoorbehoudenErfdeel
+
+scope TestDrieKinderen:
+  definition berekening equals
+    output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Erfrecht_reserve.Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false };
+        Erfrecht_reserve.Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false };
+        Erfrecht_reserve.Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false }
+      ]
+      -- langstlevende_echtgenoot: false
+      -- rekenboedel: $300,000
+      -- waarde_gezinswoning_en_huisraad: $0
+    }
+  # In Frankrijk zou de reserve hier 3/4 zijn (225.000 euro).
+  assertion (berekening.reserve_afstammelingen = $150,000)
+  assertion (berekening.beschikbaar_deel = $150,000)
+
+#[test]
+declaration scope TestVerworpenZonderPlaatsvervulling:
+  output berekening content Erfrecht_reserve.VoorbehoudenErfdeel
+
+scope TestVerworpenZonderPlaatsvervulling:
+  definition berekening equals
+    output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Erfrecht_reserve.Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: false }
+      ]
+      -- langstlevende_echtgenoot: true
+      -- rekenboedel: $200,000
+      -- waarde_gezinswoning_en_huisraad: $80,000
+    }
+  assertion (berekening.reserve_afstammelingen = $0)
+  assertion (berekening.beschikbaar_deel = $200,000)
+  assertion (berekening.vruchtgebruik_reserve_echtgenoot = $100,000)
+
+#[test]
+declaration scope TestVerworpenMetPlaatsvervulling:
+  output berekening content Erfrecht_reserve.VoorbehoudenErfdeel
+
+scope TestVerworpenMetPlaatsvervulling:
+  definition berekening equals
+    output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Erfrecht_reserve.Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: true }
+      ]
+      -- langstlevende_echtgenoot: false
+      -- rekenboedel: $200,000
+      -- waarde_gezinswoning_en_huisraad: $0
+    }
+  assertion (berekening.reserve_afstammelingen = $100,000)
+
+#[test]
+declaration scope TestGezinswoningBovenHelft:
+  output berekening content Erfrecht_reserve.VoorbehoudenErfdeel
+
+scope TestGezinswoningBovenHelft:
+  definition berekening equals
+    output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: []
+      -- langstlevende_echtgenoot: true
+      -- rekenboedel: $300,000
+      -- waarde_gezinswoning_en_huisraad: $250,000
+    }
+  assertion (berekening.reserve_afstammelingen = $0)
+  assertion (berekening.vruchtgebruik_reserve_echtgenoot = $250,000)
+```
