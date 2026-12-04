@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wet en code naast elkaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a legal reference that a lawyer and a programmer read together
+   IDEA an annotated law edition, statute text on the page, its translation in the margin
+   PICTURE the two-column spread itself: law left in a book face, Catala right on a tinted slip
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 for keywords and links, cool grey slips
+   TYPE Spectral for the law, Inter for interface, JetBrains Mono for code
+   LAYOUT laptop: two equal columns per article; phone: law above its code, one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e8f0);--mut:light-dark(#5d5a66,#9c9cb0);--acc:light-dark(#1d2bd8,#8f9bff);--slip:light-dark(#f2f3f7,#161829);--line:light-dark(#dcdde4,#2a2c40);--num:light-dark(#9a3412,#f0a27a);--typ:light-dark(#0f5c4a,#7fd6bd);--com:light-dark(#77737f,#8a8aa0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:6px solid var(--ink)}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:17px;max-width:68ch;margin:0 0 20px;color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut);margin:0 0 4px;padding:0;list-style:none}
+.keys b{color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
+.doc{margin:0 auto;max-width:1240px;padding:clamp(24px,4vw,48px) max(5vw,16px) 24px}
+.dochead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:8px}
+.dochead h2{font:600 clamp(26px,3.4vw,36px)/1.1 Spectral,Georgia,serif;letter-spacing:-.01em;margin:0}
+.src{margin:0;font-size:13px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;font-size:13px;color:var(--mut);padding:6px 0 0}
+.art{font:600 21px/1.25 Spectral,Georgia,serif;margin:30px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+h4.art{font-size:18px;border-top:0;margin-top:20px;padding-top:0}
+.rij{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start;margin:10px 0 14px}
+.wet{font:17px/1.62 Spectral,Georgia,serif}
+.wet p{margin:0 0 10px}
+.wet ul{margin:0 0 10px;padding-left:1.2em}
+.wet li{margin:2px 0}
+.wet code,.lead code{font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--slip);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.code{position:relative;background:var(--slip);border-left:3px solid var(--acc);border-radius:2px;padding:28px 0 12px}
+.code.metadata{border-left-color:var(--typ)}
+.code.leeg{background:none;border:0;padding:0}
+.tag{position:absolute;top:7px;left:14px;font-size:12px;color:var(--mut)}
+pre{margin:0;padding:0 16px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:2}
+.k{color:var(--acc);font-weight:600}
+.n{color:var(--num)}
+.t{color:var(--typ)}
+.c{color:var(--com);font-style:italic}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:620px){.rij,.cols{grid-template-columns:minmax(0,1fr)}.cols{display:none}.rij{gap:10px}.code.leeg{display:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Wet en code naast elkaar</h1>
+<p class="lead">Links staat de wettekst met toelichting, rechts de Catala-code die er rechtstreeks uit volgt. De pagina wordt gegenereerd uit de bestanden in <code>src/</code>: wat hier staat, is exact wat de computer uitvoert.</p>
+<ul class="keys">
+<li><span class="sw" style="background:var(--acc)"></span><b>Catala</b> rekenregel bij dit artikel</li>
+<li><span class="sw" style="background:var(--typ)"></span><b>Declaratie</b> welke gegevens erin en eruit gaan</li>
+<li><span class="k">blauw</span> sleutelwoord · <span class="n">oranje</span> bedrag · <span class="t">groen</span> type of scope</li>
+</ul>
+</div></header>
+<nav><div class="wrap">{{NAV}}</div></nav>
+<main>{{BODY}}</main>
+<footer class="band"><div class="wrap">Proof of concept, niet nagelezen door een fiscalist of notaris. Bronnen per artikel in de tekst. Tests staan apart in <code>tests/</code>; alle 10 slagen met Catala 1.3.2.</div></footer>
+</body>
+</html>

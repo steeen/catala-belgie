@@ -53,6 +53,12 @@ Met eigen cijfers rekenen (Windows PowerShell):
 .\bereken.ps1 erfenis -Rekenboedel 400000 -Kinderen 2 -Echtgenoot -Gezinswoning 250000
 ```
 
+Wettekst en code naast elkaar bekijken (schrijft `weergave/index.html`):
+
+```sh
+python tools/naast_elkaar.py
+```
+
 Eén scope uitvoeren, bijvoorbeeld:
 
 ```sh
