@@ -49,8 +49,20 @@ wel bij plaatsvervulling in zijn plaats komen, ook als het kind verworpen
 heeft. De reserve van art. 4.145 geldt uitdrukkelijk ook voor afstammelingen
 "die bij plaatsvervulling komen".
 
+De lijst `kinderen` bevat elk kind van de erflater dat **ofwel zelf erft,
+ofwel vertegenwoordigd wordt** door zijn afstammelingen. Een vooroverleden of
+onwaardig kind met afstammelingen telt als vertegenwoordigd (art. 4.13). Een
+vooroverleden kind zonder afstammelingen laat je weg.
+
+Invoer die juridisch geen zin heeft, wordt geweigerd: een negatieve
+rekenboedel, of een gezinswoning die meer waard is dan de rekenboedel.
+
 ```catala
 scope VoorbehoudenErfdeel:
+  assertion rekenboedel >= $0
+  assertion waarde_gezinswoning_en_huisraad >= $0
+  assertion waarde_gezinswoning_en_huisraad <= rekenboedel
+
   definition kind_telt_mee of kind equals
     if kind.heeft_verworpen then kind.wordt_vertegenwoordigd
     else true

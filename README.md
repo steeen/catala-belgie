@@ -42,6 +42,13 @@ clerk test personenbelasting_2026.catala_en
 clerk test erfrecht_reserve.catala_en
 ```
 
+Met eigen cijfers rekenen (Windows PowerShell):
+
+```powershell
+.\bereken.ps1 belasting 28000 38000 45000
+.\bereken.ps1 erfenis -Rekenboedel 400000 -Kinderen 2 -Echtgenoot -Gezinswoning 250000
+```
+
 Eén scope uitvoeren, bijvoorbeeld:
 
 ```sh
@@ -66,7 +73,9 @@ Opmerkingen en correcties zijn welkom via een issue.
 
 ## Licentie
 
-Copyright 2026 Steven Welkenhuysen.
+© 2026 Steven Welkenhuysen en bijdragers, voor zover er auteursrecht op rust.
+Code en toelichting mee geschreven met Claude (Anthropic).
+
 Uitgebracht onder de [Apache License 2.0](LICENSE), dezelfde licentie als
 CatalaLang/catala-examples. De geciteerde wetteksten zelf zijn niet
 auteursrechtelijk beschermd (art. XI.172 §2 WER).

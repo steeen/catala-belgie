@@ -18,9 +18,9 @@ publicatie van de FOD Financiën.
 ```catala
 declaration scope Personenbelasting:
   input belastbaar_inkomen content money
-  internal belasting_volgens_schijven content money
-  internal belastingvrije_som content money
-  internal vermindering_belastingvrije_som content money
+  output belasting_volgens_schijven content money
+  output belastingvrije_som content money
+  output vermindering_belastingvrije_som content money
   output basisbelasting content money
 ```
 
@@ -53,11 +53,20 @@ Toelichting bij de vaste bedragen: 4.180 = 25 % van 16.720;
 ## Artikel 131 WIB 92 – belastingvrije som
 
 Elke belastingplichtige heeft recht op een belastingvrij basisbedrag.
-Bedrag voor aanslagjaar 2027: 11.550 euro, zoals verhoogd door de wet van
-15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
-Volgens de wetgeving op 1 januari 2026 was dat 11.180 euro; dat oude bedrag
-staat mogelijk nog in de tarieftabel van de FOD Financiën. De verhoging
-loopt verder in de volgende aanslagjaren.
+
+**Wettekst (gecontroleerd):** art. 2, 1° van de wet van 15 juli 2026 tot
+hervorming van de personenbelasting (BS 29 juli 2026, p. 40196–40197) vervangt in
+art. 131, eerste lid, het bedrag "4.785 euro" door "4.945 euro". Volgens
+art. 4 van die wet geldt dat vanaf aanslagjaar 2027. Daarna volgen 4.990
+(AJ 2028), 5.070 (AJ 2029), 5.840 (AJ 2030) en 6.230 euro (AJ 2031),
+vóór indexering.
+
+**Indexering (art. 178):** het niet-geïndexeerde bedrag wordt vermenigvuldigd
+met de indexeringscoëfficiënt van het aanslagjaar. Het oude bedrag van 4.785
+gaf voor AJ 2027 geïndexeerd 11.180 euro, dus een coëfficiënt van ongeveer
+2,3365. 4.945 × 2,3365 = 11.554, afgerond 11.550 euro. Dat komt overeen met
+Wikifin, Numb3rs en Foundrs. De coëfficiënt zelf is nog niet in een officiële
+bron nagekeken.
 
 ```catala
 scope Personenbelasting:
@@ -70,8 +79,19 @@ De belasting die betrekking heeft op de belastingvrije som wordt van de
 belasting afgetrokken. Omdat 11.550 euro volledig in de eerste schijf valt,
 is dat hier 25 % van de belastingvrije som, begrensd tot de belasting zelf.
 
+*Beperking:* art. 134 §2, tweede lid, rekent de belasting op de
+belastingvrije som met een eigen barema. Volgens Foundrs geldt voor AJ 2027:
+25 % tot 11.750 euro, 30 % tot 16.720, daarna 40 %, 45 % en 50 %. De wet van
+15 juli 2026 heft dat tweede lid op vanaf aanslagjaar 2030 (art. 10, b) en
+art. 13). Voor AJ 2027 geldt het dus nog. De wettekst van dat barema zelf is
+niet nagekeken. Daarom weigert het model een belastingvrije som boven 11.750
+euro, in plaats van stil een mogelijk fout bedrag te geven.
+
 ```catala
 scope Personenbelasting:
+  assertion belastbaar_inkomen >= $0
+  assertion belastingvrije_som <= $11,750
+
   definition vermindering_belastingvrije_som equals
     if belastingvrije_som * 25% > belasting_volgens_schijven then
       belasting_volgens_schijven
@@ -115,4 +135,32 @@ scope TestHoogInkomen:
   definition berekening equals
     output of Personenbelasting with { -- belastbaar_inkomen: $60,000 }
   assertion (berekening.basisbelasting = $20,575.50)
+```
+
+### Onafhankelijke controle
+
+De volgende verwachte uitkomsten zijn niet zelf berekend. Ze komen uit de
+uitgewerkte voorbeelden van Numb3rs, "Belastingschijven 2026" (22 september
+2026), voor een alleenstaande zonder personen ten laste, AJ 2027:
+38.000 euro geeft 10.229 euro, 28.000 euro geeft 5.804,50 euro.
+
+```catala
+#[test]
+declaration scope TestNumb3rs38000:
+  output berekening content Personenbelasting
+
+scope TestNumb3rs38000:
+  definition berekening equals
+    output of Personenbelasting with { -- belastbaar_inkomen: $38,000 }
+  assertion (berekening.belasting_volgens_schijven = $13,116.50)
+  assertion (berekening.basisbelasting = $10,229)
+
+#[test]
+declaration scope TestNumb3rs28000:
+  output berekening content Personenbelasting
+
+scope TestNumb3rs28000:
+  definition berekening equals
+    output of Personenbelasting with { -- belastbaar_inkomen: $28,000 }
+  assertion (berekening.basisbelasting = $5,804.50)
 ```
