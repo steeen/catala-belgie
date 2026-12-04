@@ -1,0 +1,191 @@
+# Belgisch erfrecht – voorbehouden erfdeel (reserve)
+
+Belgische tegenhanger van het Catala-voorbeeld `droit_successions`
+(CatalaLang/catala-examples), dat de *réserve héréditaire* van de Franse
+Code civil (art. 912–917) formaliseert.
+
+Bron: Burgerlijk Wetboek, Boek 4 "Nalatenschappen, schenkingen en
+testamenten" (wet van 19 januari 2022, BS 14 maart 2022, in werking
+1 juli 2022), art. 4.145–4.148. Inhoudelijk gaat de regeling terug op de
+erfrechthervorming van de wet van 31 juli 2017 (nalatenschappen opengevallen
+vanaf 1 september 2018). Geraadpleegd via de Justel-geconsolideerde tekst
+(stand 02-04-2026, geen authentieke waarde).
+
+**Grootste verschil met Frankrijk:** in Frankrijk hangt de reserve van de
+kinderen af van hun aantal (1/2, 2/3, 3/4). In België is ze altijd de helft,
+ongeacht het aantal kinderen. Frankrijk geeft de echtgenoot zonder
+afstammelingen een reserve van 1/4 in volle eigendom; België geeft de
+echtgenoot altijd een reserve in *vruchtgebruik*.
+
+**Afbakening:** geen inkorting (art. 4.150), geen aanrekening van het
+vruchtgebruik volgens art. 4.146, geen uitzondering voor feitelijk
+gescheiden echtgenoten (art. 4.147 §4). De gezinswoning (art. 4.147 §2) is
+alleen als invoer opgenomen. De rekenboedel (art. 4.153) is een invoer.
+
+```catala-metadata
+declaration structure Kind:
+  data heeft_verworpen content boolean
+  data wordt_vertegenwoordigd content boolean
+
+declaration scope VoorbehoudenErfdeel:
+  input kinderen content list of Kind
+  input langstlevende_echtgenoot content boolean
+  input rekenboedel content money
+  input waarde_gezinswoning_en_huisraad content money
+
+  internal kind_telt_mee content boolean depends on kind content Kind
+  internal reservataire_kinderen content list of Kind
+
+  output fractie_reserve_afstammelingen content decimal
+  output reserve_afstammelingen content money
+  output beschikbaar_deel content money
+  output vruchtgebruik_reserve_echtgenoot content money
+```
+
+## Plaatsvervulling (art. 4.13 en 4.15 BW)
+
+Een kind dat de nalatenschap verwerpt, erft niet. Zijn afstammelingen kunnen
+wel bij plaatsvervulling in zijn plaats komen, ook als het kind verworpen
+heeft. De reserve van art. 4.145 geldt uitdrukkelijk ook voor afstammelingen
+"die bij plaatsvervulling komen".
+
+```catala
+scope VoorbehoudenErfdeel:
+  definition kind_telt_mee of kind equals
+    if kind.heeft_verworpen then kind.wordt_vertegenwoordigd
+    else true
+
+  definition reservataire_kinderen equals
+    list of kind among kinderen such that kind_telt_mee of kind
+```
+
+## Artikel 4.145 BW – reserve van de afstammelingen
+
+De giften mogen niet meer bedragen dan de helft van de rekenboedel als de
+erflater een of meer kinderen nalaat, of afstammelingen van die kinderen die
+bij plaatsvervulling komen.
+
+```catala
+scope VoorbehoudenErfdeel:
+  definition fractie_reserve_afstammelingen
+  under condition number of reservataire_kinderen >= 1
+  consequence equals 1.0 / 2.0
+```
+
+## Artikel 4.148 BW – geen afstammelingen
+
+Laat de erflater geen afstammelingen na, dan is er geen reserve voor
+afstammelingen. Art. 4.148 bepaalt verder: zonder echtgenoot en zonder
+afstammelingen mogen de giften het hele vermogen omvatten. Ascendenten
+(ouders) hebben sinds de hervorming van 2017 geen reserve meer.
+
+```catala
+scope VoorbehoudenErfdeel:
+  definition fractie_reserve_afstammelingen
+  under condition number of reservataire_kinderen = 0
+  consequence equals 0.0
+
+  definition reserve_afstammelingen equals
+    rekenboedel * fractie_reserve_afstammelingen
+
+  definition beschikbaar_deel equals
+    rekenboedel - reserve_afstammelingen
+```
+
+## Artikel 4.147 BW – reserve van de langstlevende echtgenoot
+
+§1. De langstlevende echtgenoot heeft, ongeacht andersluidende beschikkingen,
+het vruchtgebruik van de helft van de rekenboedel.
+
+§2. Giften mogen de echtgenoot niet het vruchtgebruik ontnemen van het
+onroerend goed dat het gezin tot voornaamste woning diende, en van het
+huisraad. Dat vruchtgebruik wordt op het vruchtgebruik van §1 aangerekend,
+maar is er niet toe beperkt. De reserve in vruchtgebruik is dus minstens de
+waarde van de gezinswoning met huisraad.
+
+Het resultaat hieronder is de *waarde van de goederen waarop het
+vruchtgebruik rust*, niet de geldwaarde van het vruchtgebruik zelf (die
+hangt af van de leeftijd van de echtgenoot).
+
+```catala
+scope VoorbehoudenErfdeel:
+  definition vruchtgebruik_reserve_echtgenoot equals
+    if not langstlevende_echtgenoot then $0
+    else if waarde_gezinswoning_en_huisraad > rekenboedel * 50% then
+      waarde_gezinswoning_en_huisraad
+    else
+      rekenboedel * 50%
+```
+
+## Testgevallen
+
+```catala
+#[test]
+declaration scope TestDrieKinderen:
+  output berekening content VoorbehoudenErfdeel
+
+scope TestDrieKinderen:
+  definition berekening equals
+    output of VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false };
+        Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false };
+        Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false }
+      ]
+      -- langstlevende_echtgenoot: false
+      -- rekenboedel: $300,000
+      -- waarde_gezinswoning_en_huisraad: $0
+    }
+  # In Frankrijk zou de reserve hier 3/4 zijn (225.000 euro).
+  assertion (berekening.reserve_afstammelingen = $150,000)
+  assertion (berekening.beschikbaar_deel = $150,000)
+
+#[test]
+declaration scope TestVerworpenZonderPlaatsvervulling:
+  output berekening content VoorbehoudenErfdeel
+
+scope TestVerworpenZonderPlaatsvervulling:
+  definition berekening equals
+    output of VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: false }
+      ]
+      -- langstlevende_echtgenoot: true
+      -- rekenboedel: $200,000
+      -- waarde_gezinswoning_en_huisraad: $80,000
+    }
+  assertion (berekening.reserve_afstammelingen = $0)
+  assertion (berekening.beschikbaar_deel = $200,000)
+  assertion (berekening.vruchtgebruik_reserve_echtgenoot = $100,000)
+
+#[test]
+declaration scope TestVerworpenMetPlaatsvervulling:
+  output berekening content VoorbehoudenErfdeel
+
+scope TestVerworpenMetPlaatsvervulling:
+  definition berekening equals
+    output of VoorbehoudenErfdeel with {
+      -- kinderen: [
+        Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: true }
+      ]
+      -- langstlevende_echtgenoot: false
+      -- rekenboedel: $200,000
+      -- waarde_gezinswoning_en_huisraad: $0
+    }
+  assertion (berekening.reserve_afstammelingen = $100,000)
+
+#[test]
+declaration scope TestGezinswoningBovenHelft:
+  output berekening content VoorbehoudenErfdeel
+
+scope TestGezinswoningBovenHelft:
+  definition berekening equals
+    output of VoorbehoudenErfdeel with {
+      -- kinderen: []
+      -- langstlevende_echtgenoot: true
+      -- rekenboedel: $300,000
+      -- waarde_gezinswoning_en_huisraad: $250,000
+    }
+  assertion (berekening.reserve_afstammelingen = $0)
+  assertion (berekening.vruchtgebruik_reserve_echtgenoot = $250,000)
+```

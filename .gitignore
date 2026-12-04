@@ -1,0 +1,12 @@
+# Build-uitvoer van clerk
+_build/
+_targets/
+
+# Installatieprogramma (114 MB) – te downloaden bij CatalaLang/installers
+*.msi
+
+# Persoonlijke werknotities voor Claude Code
+CLAUDE.md
+
+# Oefening overgenomen uit het Catala Book
+hello_world.catala_en

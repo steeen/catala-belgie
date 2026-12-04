@@ -1,0 +1,72 @@
+# Belgische wetgeving in Catala
+
+Experimenten om Belgische wetgeving om te zetten naar
+[Catala](https://catala-lang.org), de programmeertaal van Inria voor het
+coderen van wetteksten. Waar het kan, volgt elk bestand een voorbeeld uit
+[CatalaLang/catala-examples](https://github.com/CatalaLang/catala-examples),
+zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
+
+> **Status: proof of concept.** De modellen zijn bewust klein afgebakend en
+> niet nagelezen door een fiscalist of notaris. Gebruik ze niet voor
+> echte berekeningen of juridisch advies.
+
+## Inhoud
+
+| Bestand | Wetgeving | Franse tegenhanger | Tests |
+|---|---|---|---|
+| [`personenbelasting_2026.catala_en`](personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | 3 |
+| [`erfrecht_reserve.catala_en`](erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | 4 |
+
+### Afbakening
+
+- **Personenbelasting:** alleenstaande zonder personen ten laste. Het
+  vertrekpunt is het belastbaar inkomen. Huwelijksquotiënt,
+  belastingverminderingen, gewestelijke opcentiemen en gemeentebelasting
+  vallen erbuiten. De belastingvrije som van 11.550 euro volgt uit de wet van
+  15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
+- **Erfrecht:** de reserve van afstammelingen en van de langstlevende
+  echtgenoot, met plaatsvervulling. Inkorting (art. 4.150), aanrekening
+  (art. 4.146) en de regel voor feitelijk gescheiden echtgenoten
+  (art. 4.147 §4) vallen erbuiten.
+
+Bedragen staan in euro, maar de Engelse Catala-syntaxis schrijft geld met `$`.
+
+## Uitvoeren
+
+Installeer Catala 1.3 via [CatalaLang/installers](https://github.com/CatalaLang/installers)
+(voor Windows: het `.msi`-bestand). Daarna:
+
+```sh
+clerk typecheck personenbelasting_2026.catala_en
+clerk test personenbelasting_2026.catala_en
+clerk test erfrecht_reserve.catala_en
+```
+
+Eén scope uitvoeren, bijvoorbeeld:
+
+```sh
+clerk run erfrecht_reserve.catala_en --scope=TestDrieKinderen
+```
+
+## Bronnen
+
+- Wetteksten: geconsolideerde versies op [Justel](https://www.ejustice.just.fgov.be)
+  (zonder authentieke waarde). Voor de geïndexeerde fiscale bedragen ook
+  Wikifin (FSMA) en vakpublicaties; elk bestand vermeldt zijn eigen bronnen.
+- [Catala Book](https://book.catala-lang.org)
+
+## Plannen
+
+- Meer Belgische tegenhangers van de Franse voorbeelden: minimumloon (GGMMI),
+  Groeipakket en huurpremie.
+- Dezelfde regels in [OpenFisca](https://openfisca.org) uitwerken en de
+  uitkomsten van beide implementaties tegen elkaar testen.
+
+Opmerkingen en correcties zijn welkom via een issue.
+
+## Licentie
+
+Copyright 2026 Steven Welkenhuysen.
+Uitgebracht onder de [Apache License 2.0](LICENSE), dezelfde licentie als
+CatalaLang/catala-examples. De geciteerde wetteksten zelf zijn niet
+auteursrechtelijk beschermd (art. XI.172 §2 WER).

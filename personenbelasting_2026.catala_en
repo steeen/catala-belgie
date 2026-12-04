@@ -1,0 +1,118 @@
+# Belgische personenbelasting – proof of concept
+
+Inkomstenjaar 2026 (aanslagjaar 2027), federale basisbelasting volgens het
+Wetboek van de inkomstenbelastingen 1992 (WIB 92).
+
+**Afbakening (bewust klein gehouden):**
+
+- één alleenstaande belastingplichtige, zonder personen ten laste;
+- vertrekpunt is het *belastbaar inkomen* (beroepskosten, aftrekken enz. al verrekend);
+- geen huwelijksquotiënt, geen belastingverminderingen, geen opsplitsing
+  federaal/gewestelijk, geen gemeentebelasting;
+- bedragen in euro (Catala's Engelse syntax schrijft geld als `$`).
+
+**Bronnen voor de geïndexeerde bedragen:** Wikifin (FSMA) en Wolters Kluwer,
+fiscale grensbedragen aanslagjaar 2027. Nog na te kijken tegen de officiële
+publicatie van de FOD Financiën.
+
+```catala
+declaration scope Personenbelasting:
+  input belastbaar_inkomen content money
+  internal belasting_volgens_schijven content money
+  internal belastingvrije_som content money
+  internal vermindering_belastingvrije_som content money
+  output basisbelasting content money
+```
+
+## Artikel 130 WIB 92 – belastingschijven
+
+De belasting wordt berekend volgens de progressieve schaal. Geïndexeerde
+grensbedragen voor aanslagjaar 2027:
+
+- 25 % op de schijf tot 16.720 euro;
+- 40 % op de schijf van 16.720 tot 29.510 euro;
+- 45 % op de schijf van 29.510 tot 51.070 euro;
+- 50 % op het gedeelte boven 51.070 euro.
+
+```catala
+scope Personenbelasting:
+  definition belasting_volgens_schijven equals
+    if belastbaar_inkomen <= $16,720 then
+      belastbaar_inkomen * 25%
+    else if belastbaar_inkomen <= $29,510 then
+      $4,180 + (belastbaar_inkomen - $16,720) * 40%
+    else if belastbaar_inkomen <= $51,070 then
+      $9,296 + (belastbaar_inkomen - $29,510) * 45%
+    else
+      $18,998 + (belastbaar_inkomen - $51,070) * 50%
+```
+
+Toelichting bij de vaste bedragen: 4.180 = 25 % van 16.720;
+9.296 = 4.180 + 40 % van 12.790; 18.998 = 9.296 + 45 % van 21.560.
+
+## Artikel 131 WIB 92 – belastingvrije som
+
+Elke belastingplichtige heeft recht op een belastingvrij basisbedrag.
+Bedrag voor aanslagjaar 2027: 11.550 euro, zoals verhoogd door de wet van
+15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
+Volgens de wetgeving op 1 januari 2026 was dat 11.180 euro; dat oude bedrag
+staat mogelijk nog in de tarieftabel van de FOD Financiën. De verhoging
+loopt verder in de volgende aanslagjaren.
+
+```catala
+scope Personenbelasting:
+  definition belastingvrije_som equals $11,550
+```
+
+## Artikel 134 WIB 92 – belasting op de belastingvrije som
+
+De belasting die betrekking heeft op de belastingvrije som wordt van de
+belasting afgetrokken. Omdat 11.550 euro volledig in de eerste schijf valt,
+is dat hier 25 % van de belastingvrije som, begrensd tot de belasting zelf.
+
+```catala
+scope Personenbelasting:
+  definition vermindering_belastingvrije_som equals
+    if belastingvrije_som * 25% > belasting_volgens_schijven then
+      belasting_volgens_schijven
+    else
+      belastingvrije_som * 25%
+
+  definition basisbelasting equals
+    belasting_volgens_schijven - vermindering_belastingvrije_som
+```
+
+## Testgevallen
+
+Handmatig nagerekend (vermindering = 25 % × 11.550 = 2.887,50):
+30.000 euro geeft 9.296 + 45 % × 490 − 2.887,50 = 6.629 euro;
+60.000 euro geeft 18.998 + 50 % × 8.930 − 2.887,50 = 20.575,50 euro.
+
+```catala
+#[test]
+declaration scope TestLaagInkomen:
+  output berekening content Personenbelasting
+
+scope TestLaagInkomen:
+  definition berekening equals
+    output of Personenbelasting with { -- belastbaar_inkomen: $10,000 }
+  assertion (berekening.basisbelasting = $0)
+
+#[test]
+declaration scope TestMiddenInkomen:
+  output berekening content Personenbelasting
+
+scope TestMiddenInkomen:
+  definition berekening equals
+    output of Personenbelasting with { -- belastbaar_inkomen: $30,000 }
+  assertion (berekening.basisbelasting = $6,629)
+
+#[test]
+declaration scope TestHoogInkomen:
+  output berekening content Personenbelasting
+
+scope TestHoogInkomen:
+  definition berekening equals
+    output of Personenbelasting with { -- belastbaar_inkomen: $60,000 }
+  assertion (berekening.basisbelasting = $20,575.50)
+```
