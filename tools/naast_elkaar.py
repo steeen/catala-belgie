@@ -13,6 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = [
     ("personenbelasting", "Personenbelasting 2026", "src/personenbelasting_2026.catala_en"),
     ("erfrecht", "Erfrecht: reserve", "src/erfrecht_reserve.catala_en"),
+    ("eig-pb", "Eigenschappen belasting", "tests/eigenschappen_personenbelasting.catala_en"),
+    ("eig-erf", "Eigenschappen erfrecht", "tests/eigenschappen_erfrecht.catala_en"),
 ]
 
 KEYWORDS = (

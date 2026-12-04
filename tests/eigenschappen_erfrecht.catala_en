@@ -1,0 +1,163 @@
+> Using Erfrecht_reserve
+
+# Eigenschappen van het erfrecht
+
+Deze tests controleren regels die voor **elke** combinatie moeten gelden:
+zes groottes van de rekenboedel, acht samenstellingen van kinderen, met en
+zonder langstlevende echtgenoot, en vijf waarden voor de gezinswoning. Dat
+zijn 480 berekeningen per eigenschap.
+
+Faalt een eigenschap, dan toont de test voor welke rekenboedels het misgaat.
+
+```catala
+declaration boedels content list of money equals
+  [$0; $0.01; $99.99; $100,000; $333,333.33; $2,500,000]
+
+declaration gewoon content Erfrecht_reserve.Kind equals
+  Erfrecht_reserve.Kind { -- heeft_verworpen: false -- wordt_vertegenwoordigd: false }
+
+declaration verworpen content Erfrecht_reserve.Kind equals
+  Erfrecht_reserve.Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: false }
+
+declaration vertegenwoordigd content Erfrecht_reserve.Kind equals
+  Erfrecht_reserve.Kind { -- heeft_verworpen: true -- wordt_vertegenwoordigd: true }
+
+## Samenstellingen van kinderen, van niemand tot vijf.
+declaration kindersets content list of list of Erfrecht_reserve.Kind equals
+  [ [];
+    [gewoon];
+    [gewoon; gewoon];
+    [gewoon; gewoon; gewoon; gewoon; gewoon];
+    [verworpen];
+    [verworpen; verworpen];
+    [vertegenwoordigd];
+    [gewoon; verworpen; vertegenwoordigd] ]
+
+## Waarde van de gezinswoning, als deel van de rekenboedel.
+declaration woningdelen content list of decimal equals [0.0; 0.3; 0.5; 0.8; 1.0]
+```
+
+## 1. Reserve en beschikbaar deel samen vormen de hele rekenboedel
+
+Er verdwijnt niets en er komt niets bij.
+
+```catala
+#[test]
+declaration scope EigenschapSomKlopt:
+  internal uitkomst content Erfrecht_reserve.VoorbehoudenErfdeel
+    depends on r content money, k content list of Erfrecht_reserve.Kind,
+      e content boolean, w content decimal
+  output schendingen content list of money
+
+scope EigenschapSomKlopt:
+  definition uitkomst of r, k, e, w equals
+    output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: k
+      -- langstlevende_echtgenoot: e
+      -- rekenboedel: r
+      -- waarde_gezinswoning_en_huisraad: r * w
+    }
+  definition schendingen equals
+    list of r among boedels such that not (
+      for all k among kindersets we have
+      for all e among [true; false] we have
+      for all w among woningdelen we have (
+        (uitkomst of r, k, e, w).reserve_afstammelingen
+          + (uitkomst of r, k, e, w).beschikbaar_deel = r))
+  assertion (schendingen = [])
+```
+
+## 2. De reserve is nooit meer dan de helft, en hangt niet af van het aantal kinderen
+
+Art. 4.145: de giften mogen niet meer bedragen dan de helft, of er nu één of
+vijf kinderen zijn. Een kind dat verwerpt zonder vertegenwoordigd te worden,
+telt niet mee.
+
+```catala
+#[test]
+declaration scope EigenschapHelftOngeachtAantal:
+  internal reserve content money
+    depends on r content money, k content list of Erfrecht_reserve.Kind
+  output te_hoog content list of money
+  output afhankelijk_van_aantal content list of money
+
+scope EigenschapHelftOngeachtAantal:
+  definition reserve of r, k equals
+    (output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: k
+      -- langstlevende_echtgenoot: false
+      -- rekenboedel: r
+      -- waarde_gezinswoning_en_huisraad: $0
+    }).reserve_afstammelingen
+  definition te_hoog equals
+    list of r among boedels such that
+      exists k among kindersets such that reserve of r, k > r * 50%
+  definition afhankelijk_van_aantal equals
+    list of r among boedels such that
+      (reserve of r, [gewoon]) != (reserve of r, [gewoon; gewoon; gewoon; gewoon; gewoon])
+      or (reserve of r, [gewoon]) != (reserve of r, [vertegenwoordigd])
+      or (reserve of r, [gewoon]) != (reserve of r, [gewoon; verworpen])
+      or (reserve of r, []) != (reserve of r, [verworpen; verworpen])
+  assertion (te_hoog = [])
+  assertion (afhankelijk_van_aantal = [])
+```
+
+## 3. De echtgenoot verandert niets aan de reserve van de kinderen
+
+Het vruchtgebruik van de echtgenoot rust op de goederen, maar de reserve van
+de kinderen blijft in omvang dezelfde (art. 4.145 en 4.146).
+
+```catala
+#[test]
+declaration scope EigenschapEchtgenootLaatReserveOngemoeid:
+  internal reserve content money
+    depends on r content money, k content list of Erfrecht_reserve.Kind,
+      e content boolean
+  output schendingen content list of money
+
+scope EigenschapEchtgenootLaatReserveOngemoeid:
+  definition reserve of r, k, e equals
+    (output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: k
+      -- langstlevende_echtgenoot: e
+      -- rekenboedel: r
+      -- waarde_gezinswoning_en_huisraad: $0
+    }).reserve_afstammelingen
+  definition schendingen equals
+    list of r among boedels such that
+      exists k among kindersets such that reserve of r, k, true != reserve of r, k, false
+  assertion (schendingen = [])
+```
+
+## 4. Het vruchtgebruik van de echtgenoot ligt altijd binnen de grenzen
+
+Art. 4.147: met echtgenoot minstens de helft van de rekenboedel, minstens de
+gezinswoning met huisraad, en nooit meer dan de hele rekenboedel. Zonder
+echtgenoot is het nul.
+
+```catala
+#[test]
+declaration scope EigenschapVruchtgebruikBinnenGrenzen:
+  internal vruchtgebruik content money
+    depends on r content money, k content list of Erfrecht_reserve.Kind,
+      e content boolean, w content decimal
+  output schendingen content list of money
+
+scope EigenschapVruchtgebruikBinnenGrenzen:
+  definition vruchtgebruik of r, k, e, w equals
+    (output of Erfrecht_reserve.VoorbehoudenErfdeel with {
+      -- kinderen: k
+      -- langstlevende_echtgenoot: e
+      -- rekenboedel: r
+      -- waarde_gezinswoning_en_huisraad: r * w
+    }).vruchtgebruik_reserve_echtgenoot
+  definition schendingen equals
+    list of r among boedels such that not (
+      for all k among kindersets we have
+      for all w among woningdelen we have (
+        vruchtgebruik of r, k, true, w >= r * 50%
+        and vruchtgebruik of r, k, true, w >= r * w
+        and vruchtgebruik of r, k, true, w <= r
+        and vruchtgebruik of r, k, false, w = $0))
+  assertion (schendingen = [])
+```

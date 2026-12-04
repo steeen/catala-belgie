@@ -1,0 +1,211 @@
+> Using Personenbelasting_2026
+
+# Eigenschappen van de personenbelasting
+
+Gewone tests controleren één inkomen tegelijk. Deze tests controleren een
+**eigenschap** voor duizenden inkomens tegelijk: van 0 tot 250.000 euro in
+stappen van 25 euro (10.001 inkomens), plus elke schijfgrens tot op de cent.
+
+Elke test verzamelt de inkomens waarvoor de eigenschap *niet* klopt. De test
+slaagt alleen als die lijst leeg is. Faalt ze, dan toont Catala de inkomens
+die de regel breken.
+
+Dit is geen wiskundig bewijs zoals in Lean: tussen twee rasterpunten wordt
+niets gecontroleerd. Omdat elke formule hier lineair is per schijf, volstaan
+het raster en de grenzen tot op de cent wel om sprongen en dalingen te vinden.
+
+```catala
+declaration stap content money equals $25
+
+declaration rooster content list of money equals
+  map each i among List.sequence of 0, 10000 to stap * (decimal of i)
+
+## Schijfgrenzen van art. 130 en van het barema van art. 134.
+declaration grenzen content list of money equals
+  [$11,550; $11,750; $16,720; $27,860; $29,510; $51,070]
+```
+
+## 1. Nooit negatief
+
+De basisbelasting is nooit lager dan nul.
+
+```catala
+#[test]
+declaration scope EigenschapNooitNegatief:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapNooitNegatief:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of x among rooster such that belasting of x < $0
+  assertion (schendingen = [])
+```
+
+## 2. Meer verdienen geeft nooit minder belasting
+
+Als het inkomen stijgt, daalt de belasting nooit.
+
+```catala
+#[test]
+declaration scope EigenschapStijgend:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapStijgend:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of x among rooster such that
+      belasting of (x + stap) < belasting of x
+  assertion (schendingen = [])
+```
+
+## 3. Het marginale tarief is nooit hoger dan 50 %
+
+Van elke extra euro gaat hoogstens de helft naar belasting. Op 25 euro extra
+is dat dus hoogstens 12,50 euro.
+
+```catala
+#[test]
+declaration scope EigenschapMarginaalTarief:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapMarginaalTarief:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of x among rooster such that
+      belasting of (x + stap) - belasting of x > stap * 50%
+  assertion (schendingen = [])
+```
+
+## 4. Geen sprongen op de schijfgrenzen
+
+Eén cent meer inkomen op een schijfgrens geeft hoogstens één cent meer
+belasting. Een fout vast bedrag in de schijfformule zou hier een sprong
+veroorzaken.
+
+```catala
+#[test]
+declaration scope EigenschapGeenSprongen:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapGeenSprongen:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of g among grenzen such that
+      (belasting of (g + $0.01) - belasting of g > $0.01)
+      or (belasting of g - belasting of (g - $0.01) > $0.01)
+  assertion (schendingen = [])
+```
+
+## 5. Onder de belastingvrije som is er geen belasting
+
+Wie niet meer verdient dan de belastingvrije som (11.550 euro), betaalt geen
+basisbelasting. Daarboven wel.
+
+```catala
+#[test]
+declaration scope EigenschapBelastingvrijeSom:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapBelastingvrijeSom:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of x among rooster such that
+      (x <= $11,550 and belasting of x != $0)
+      or (x > $11,550 and belasting of x <= $0)
+  assertion (schendingen = [])
+```
+
+## 6. De vermindering is nooit groter dan de belasting zelf
+
+Art. 134: de vermindering voor de belastingvrije som kan de belasting
+volgens de schijven niet onder nul brengen.
+
+```catala
+#[test]
+declaration scope EigenschapVerminderingBegrensd:
+  internal berekening content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money
+  internal belasting content money depends on inkomen content money
+  output schendingen content list of money
+
+scope EigenschapVerminderingBegrensd:
+  definition berekening of inkomen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+    }
+  definition belasting of inkomen equals (berekening of inkomen).basisbelasting
+  definition schendingen equals
+    list of x among rooster such that
+      (berekening of x).vermindering_belastingvrije_som
+        > (berekening of x).belasting_volgens_schijven
+  assertion (schendingen = [])
+```
+
+## 7. Het barema van art. 134 is stijgend en zonder sprongen
+
+Voor een hoge belastingvrije som (zoals straks met kinderen) mag de belasting
+op de belastingvrije som nooit dalen, nooit meer dan 50 % per extra euro
+stijgen, en niet springen op de grenzen van het barema.
+
+```catala
+#[test]
+declaration scope EigenschapBaremaBelastingvrijeSom:
+  internal belasting_op_bvs content money depends on bvs content money
+  output dalend content list of money
+  output te_steil content list of money
+  output sprongen content list of money
+
+scope EigenschapBaremaBelastingvrijeSom:
+  definition belasting_op_bvs of bvs equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $250,000
+      -- belastingvrije_som: bvs
+    }).belasting_op_belastingvrije_som
+  definition dalend equals
+    list of x among rooster such that
+      belasting_op_bvs of (x + stap) < belasting_op_bvs of x
+  definition te_steil equals
+    list of x among rooster such that
+      belasting_op_bvs of (x + stap) - belasting_op_bvs of x > stap * 50%
+  definition sprongen equals
+    list of g among grenzen such that
+      belasting_op_bvs of (g + $0.01) - belasting_op_bvs of g > $0.01
+  assertion (dalend = [])
+  assertion (te_steil = [])
+  assertion (sprongen = [])
+```

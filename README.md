@@ -14,8 +14,8 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 
 | Module | Wetgeving | Franse tegenhanger | Tests |
 |---|---|---|---|
-| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) |
-| [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) |
+| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [7 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) |
+| [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) + [4 eigenschappen](tests/eigenschappen_erfrecht.catala_en) |
 
 De mappen volgen de aanbevolen projectstructuur uit het
 [Catala Book](https://book.catala-lang.org/en/3-1-directory-config.html):
@@ -34,6 +34,21 @@ en een `clerk.toml` die beide samenbrengt.
   echtgenoot, met plaatsvervulling. Inkorting (art. 4.150), aanrekening
   (art. 4.146) en de regel voor feitelijk gescheiden echtgenoten
   (art. 4.147 §4) vallen erbuiten.
+
+### Twee soorten tests
+
+- **Voorbeeldtests** controleren één geval tegen een verwachte uitkomst,
+  waarvan een deel uit een onafhankelijke bron (Numb3rs).
+- **Eigenschapstests** controleren een regel voor duizenden gevallen tegelijk:
+  de belasting daalt nooit als het inkomen stijgt, het marginale tarief komt
+  nooit boven 50 %, er zijn geen sprongen op de schijfgrenzen, reserve plus
+  beschikbaar deel is altijd de hele rekenboedel, enzovoort. Bij een fout
+  toont de test welke invoer de regel breekt.
+
+Om te controleren dat de tests echt fouten vangen, zijn er bewust negen fouten
+in de modellen ingebouwd (een verkeerd tarief, een verschoven schijfgrens, de
+Franse reserveregel, ...). Elke fout werd door minstens één test gevangen;
+een verschoven schijfgrens alleen door een eigenschapstest.
 
 Bedragen staan in euro, maar de Engelse Catala-syntaxis schrijft geld met `$`.
 
