@@ -9,6 +9,12 @@
 Alle bedragen zijn met de hand nagerekend. Gezinsbijslag: basisbedrag 160
 euro per kind, sociale toeslag volgens art. 18 (niet-geïndexeerd).
 
+Belasting: `basisbelasting_min_krediet` is de belasting Staat min het
+krediet. De `belasting` die het gezin betaalt, komt daar via de module
+`Aanvullende_belastingen` bij: gereduceerde belasting Staat (× 0,75043, op de
+cent afgerond), gewestelijke opcentiemen (× 0,33257), en 7 % gemeentebelasting
+op het totaal.
+
 ```catala
 declaration kind content G.Kind
   depends on geboren content date
@@ -47,9 +53,14 @@ Beroepsinkomsten 30.000 euro, één kind geboren in 2020. Belastingvrije som
 11.550 + 1.980 + 2.130 = 15.660 euro, belasting daarop 4.110,50. Belasting op
 30.000: 9.516,50. Basisbelasting 5.406 euro, geen krediet.
 
+Opcentiemen en gemeentebelasting: 5.406 × 24,957 % = 1.349,18, dus een
+gereduceerde belasting Staat van 4.056,82; opcentiemen 4.056,82 × 33,257 % =
+1.349,18; totale belasting 5.406,00; gemeentebelasting 7 % = 378,42. Te
+betalen: 5.784,42 euro.
+
 Gezinsbijslag: 160 + 63,86 = 223,86 euro per maand (inkomen onder
-31.897,53), 2.686,32 per jaar. Beschikbaar: 30.000 − 5.406 + 2.686,32 =
-27.280,32 euro.
+31.897,53), 2.686,32 per jaar. Beschikbaar: 30.000 − 5.784,42 + 2.686,32 =
+26.901,90 euro.
 
 ```catala
 #[test]
@@ -61,10 +72,13 @@ scope TestAlleenstaandeOuder:
     -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
     -- kinderen: [kind of |2020-05-01|]
   }
-  assertion (r.belasting = $5,406)
+  assertion (r.basisbelasting_min_krediet = $5,406)
+  assertion (r.totale_belasting = $5,406)
+  assertion (r.gemeentebelasting = $378.42)
+  assertion (r.belasting = $5,784.42)
   assertion (r.gezinsbijslag_per_maand = $223.86)
   assertion (r.gezinsbijslag_per_jaar = $2,686.32)
-  assertion (r.beschikbaar_inkomen = $27,280.32)
+  assertion (r.beschikbaar_inkomen = $26,901.90)
 ```
 
 ## 2. Kind jonger dan drie en kinderopvang
@@ -86,13 +100,13 @@ scope TestJongerDanDrie:
     (output of G.NettoGezin with {
        -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
        -- kinderen: [kind of |2025-03-10|]
-     }).belasting
+     }).basisbelasting_min_krediet
   definition met_opvang equals
     (output of G.NettoGezin with {
        -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
        -- kinderen: [(kind of |2025-03-10|)
                        but replace { -- vermindering_kinderopvang: true }]
-     }).belasting
+     }).basisbelasting_min_krediet
   assertion (zonder_opvang = $5,184)
   assertion (met_opvang = $5,406)
 ```
@@ -100,8 +114,10 @@ scope TestJongerDanDrie:
 ## 3. Koppel zonder kinderen
 
 40.000 en 5.000 euro: de gemeenschappelijke aanslag geeft 7.791,50 euro (zie
-de tests voor de gemeenschappelijke aanslag). Geen gezinsbijslag.
-Beschikbaar: 45.000 − 7.791,50 = 37.208,50 euro.
+de tests voor de gemeenschappelijke aanslag). Daarop: 7.791,50 × 24,957 % =
+1.944,52, gereduceerd 5.846,98, opcentiemen 1.944,53, totaal 7.791,51,
+gemeentebelasting 545,41: te betalen 8.336,92 euro. Geen gezinsbijslag.
+Beschikbaar: 45.000 − 8.336,92 = 36.663,08 euro.
 
 ```catala
 #[test]
@@ -114,7 +130,9 @@ scope TestKoppelZonderKinderen:
     -- kinderen: []
   }
   assertion (r.gezinsbijslag_per_jaar = $0)
-  assertion (r.beschikbaar_inkomen = $37,208.50)
+  assertion (r.basisbelasting_min_krediet = $7,791.50)
+  assertion (r.belasting = $8,336.92)
+  assertion (r.beschikbaar_inkomen = $36,663.08)
 ```
 
 ## 4. De val bij 60.000 euro voor een groot gezin
@@ -126,13 +144,15 @@ per jaar.
 
 Belasting: de toeslagen (11.440) komen bij echtgenoot 1, belastingvrije som
 22.990, belasting daarop 6.936,50. 9.516,50 − 6.936,50 = 2.580, plus
-9.516,50 − 2.887,50 = 6.629 bij echtgenoot 2: 9.209 euro. Beschikbaar:
-60.000 − 9.209 + 8.418,96 = 59.209,96 euro.
+9.516,50 − 2.887,50 = 6.629 bij echtgenoot 2: 9.209 euro belasting Staat.
+Met opcentiemen en gemeentebelasting (totaal 9.209,00, gemeente 644,63):
+9.853,63 euro. Beschikbaar: 60.000 − 9.853,63 + 8.418,96 = 58.565,33 euro.
 
 Verdient echtgenoot 1 tien euro meer, dan valt de sociale toeslag weg:
-3 × 160 × 12 = 5.760 euro gezinsbijslag. De belasting stijgt met 4,50 euro
-tot 9.213,50. Beschikbaar: 60.010 − 9.213,50 + 5.760 = 56.556,50 euro.
-**Tien euro meer verdienen kost dit gezin 2.653,46 euro.**
+3 × 160 × 12 = 5.760 euro gezinsbijslag. De belasting Staat stijgt met 4,50
+euro tot 9.213,50; met opcentiemen (totaal 9.213,51) en gemeentebelasting
+(644,95) is dat 9.858,46. Beschikbaar: 60.010 − 9.858,46 + 5.760 =
+55.911,54 euro. **Tien euro meer verdienen kost dit gezin 2.653,79 euro.**
 
 ```catala
 #[test]
@@ -149,13 +169,15 @@ scope TestValGrootGezin:
     -- huishouden: koppel of $30,010, $30,000
     -- kinderen: [kind of |2020-05-01|; kind of |2021-05-01|; kind of |2022-05-01|]
   }
-  assertion (op_de_grens.belasting = $9,209)
+  assertion (op_de_grens.basisbelasting_min_krediet = $9,209)
+  assertion (op_de_grens.belasting = $9,853.63)
   assertion (op_de_grens.gezinsbijslag_per_jaar = $8,418.96)
-  assertion (op_de_grens.beschikbaar_inkomen = $59,209.96)
-  assertion (erboven.belasting = $9,213.50)
-  assertion (erboven.beschikbaar_inkomen = $56,556.50)
+  assertion (op_de_grens.beschikbaar_inkomen = $58,565.33)
+  assertion (erboven.basisbelasting_min_krediet = $9,213.50)
+  assertion (erboven.belasting = $9,858.46)
+  assertion (erboven.beschikbaar_inkomen = $55,911.54)
   assertion (op_de_grens.beschikbaar_inkomen - erboven.beschikbaar_inkomen
-             = $2,653.46)
+             = $2,653.79)
 ```
 
 ## 5. Laag inkomen: terugbetaling en bijkomende toeslag
@@ -170,7 +192,8 @@ Belastingvrije som 11.550 + 1.980 + 2.130 + 1.290 = 16.950 euro, belasting
 daarop 4.520,50, meer dan de 3.500 euro op het inkomen: geen basisbelasting,
 en 1.020,50 euro is niet verrekenbaar. Daarvan valt 4.520,50 − 4.110,50 = 410
 op de bijkomende toeslag en 610,50 op het kind, begrensd tot 550. Krediet:
-960 euro, de belasting is dus −960 euro (een terugbetaling).
+960 euro. Zonder belasting Staat zijn er ook geen opcentiemen en geen
+gemeentebelasting: de belasting is −960 euro (een terugbetaling).
 
 Gezinsbijslag: 223,86 euro per maand, 2.686,32 per jaar. Beschikbaar:
 14.000 + 960 + 2.686,32 = 17.646,32 euro.

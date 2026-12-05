@@ -1,0 +1,97 @@
+> Using Aanvullende_belastingen as AB
+
+# Tests voor opcentiemen en gemeentebelasting
+
+Met de hand nagerekend; elk tussenresultaat wordt op de cent afgerond.
+
+## 1. Het percentage van de opcentiemen
+
+24,957 / (100 − 24,957) = 33,2569… %, afgerond op drie decimalen 33,257 %
+(art. 81quater, 1° BFW).
+
+## 2. De keten voor 5.406 euro belasting Staat
+
+- 5.406 × 24,957 % = 1.349,18; gereduceerde belasting Staat 4.056,82;
+- opcentiemen: 4.056,82 × 33,257 % = 1.349,18;
+- totale belasting: 5.406,00;
+- gemeentebelasting 7 %: 378,42; te betalen 5.784,42.
+
+Met 0 % gemeentebelasting is dat 5.406 euro, met 9 % 5.406 + 486,54 =
+5.892,54 euro.
+
+## 3. Het krediet komt na de gemeentebelasting
+
+Belasting Staat 1.000 euro, krediet 300 euro. Gereduceerd 750,43,
+opcentiemen 249,57, totaal 1.000, gemeentebelasting 70 euro (op het totaal
+vóór krediet). Te betalen: 1.070 − 300 = 770 euro.
+
+```catala
+#[test]
+declaration scope TestAanvullendeBelastingen:
+  internal keten content AB.AanvullendeBelastingen
+    depends on staat content money, krediet content money,
+               percentage content decimal
+  output standaard content AB.AanvullendeBelastingen
+  output met_krediet content AB.AanvullendeBelastingen
+
+scope TestAanvullendeBelastingen:
+  definition keten of staat, krediet, percentage equals
+    output of AB.AanvullendeBelastingen with {
+      -- belasting_staat: staat
+      -- belastingkrediet: krediet
+      -- percentage_gemeentebelasting: percentage
+    }
+  definition standaard equals
+    output of AB.AanvullendeBelastingen with {
+      -- belasting_staat: $5,406
+      -- belastingkrediet: $0
+    }
+  definition met_krediet equals
+    output of AB.AanvullendeBelastingen with {
+      -- belasting_staat: $1,000
+      -- belastingkrediet: $300
+    }
+  assertion (standaard.opcentiemen = 0.33257)
+  assertion (standaard.gereduceerde_belasting_staat = $4,056.82)
+  assertion (standaard.gewestelijke_opcentiemen = $1,349.18)
+  assertion (standaard.totale_belasting = $5,406)
+  assertion (standaard.gemeentebelasting = $378.42)
+  assertion (standaard.te_betalen = $5,784.42)
+  assertion ((keten of $5,406, $0, 0.0).te_betalen = $5,406)
+  assertion ((keten of $5,406, $0, 0.09).te_betalen = $5,892.54)
+  assertion (met_krediet.gereduceerde_belasting_staat = $750.43)
+  assertion (met_krediet.gewestelijke_opcentiemen = $249.57)
+  assertion (met_krediet.gemeentebelasting = $70)
+  assertion (met_krediet.te_betalen = $770)
+```
+
+## 4. Federaal plus gewestelijk is bijna precies de belasting Staat
+
+Door art. 81quater is 0,75043 × 1,33257 = 1,0000005, bijna precies 1. Het
+verschil tussen de totale belasting en de belasting Staat bestaat dus uit
+twee afrondingen op de cent en een afwijking van 0,5 cent per 10.000 euro.
+Voor elke belasting Staat van 0 tot 100.000 euro in stappen van 1 euro is
+het verschil hoogstens 2 cent plus 0,5 cent per 10.000 euro. (Een eerste
+versie van deze test beweerde "hoogstens één cent"; dat klopt alleen tot
+ongeveer 10.000 euro. Bij 95.942 euro is het verschil 6 cent.)
+
+```catala
+#[test]
+declaration scope EigenschapTotaalGelijkAanStaat:
+  internal totaal content money depends on staat content money
+  output schendingen content list of money
+
+scope EigenschapTotaalGelijkAanStaat:
+  definition totaal of staat equals
+    (output of AB.AanvullendeBelastingen with {
+       -- belasting_staat: staat
+       -- belastingkrediet: $0
+     }).totale_belasting
+  definition schendingen equals
+    list of x among
+      (map each i among List.sequence of 0, 100001 to $1 * (decimal of i))
+    such that
+      (let grens equals $0.02 + x * 0.0000005 in
+       (totaal of x) - x > grens or x - (totaal of x) > grens)
+  assertion (schendingen = [])
+```

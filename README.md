@@ -16,6 +16,7 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 |---|---|---|---|
 | [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 87–88 en 130–134: federale basisbelasting voor alleenstaanden en gehuwden (huwelijksquotiënt, gemeenschappelijke aanslag), met kinderen ten laste en terugbetaalbaar belastingkrediet, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [14 kinderen](tests/test_kinderen_ten_laste.catala_en) + [10 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) + [14 gehuwden](tests/test_gemeenschappelijke_aanslag.catala_en) + [5 eigenschappen gehuwden](tests/eigenschappen_gemeenschappelijke_aanslag.catala_en) |
 | [`src/gezin_netto.catala_en`](src/gezin_netto.catala_en) | Personenbelasting en Groeipakket samen: beschikbaar inkomen van een gezin (alleenstaande ouder of koppel) | — | [5](tests/test_gezin_netto.catala_en) + [1 eigenschap](tests/eigenschappen_gezin_netto.catala_en) |
+| [`src/aanvullende_belastingen.catala_en`](src/aanvullende_belastingen.catala_en) | Art. 5/1, 5/2 en 81quater Bijzondere Financieringswet en art. 465–469 WIB 92: gewestelijke opcentiemen (Vlaams Gewest) en aanvullende gemeentebelasting | — | [1](tests/test_aanvullende_belastingen.catala_en) + [1 eigenschap](tests/test_aanvullende_belastingen.catala_en) |
 | [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) + [4 eigenschappen](tests/eigenschappen_erfrecht.catala_en) |
 | [`src/groeipakket.catala_en`](src/groeipakket.catala_en) | Groeipakketdecreet van 2018, art. 4–22/1: Vlaamse gezinsbijslagen (startbedrag, basisbedrag, zorgtoeslagen, sociale toeslag, universele participatietoeslagen) | `allocations_familiales` | [9](tests/test_groeipakket.catala_en) + [5 eigenschappen](tests/eigenschappen_groeipakket.catala_en) |
 
@@ -34,8 +35,8 @@ en een `clerk.toml` die beide samenbrengt.
   terugbetaalbaar belastingkrediet (art. 134 §3, maximaal 550 euro per kind)
   en het minimale krediet van 425 euro bij leeflonen (art. 41 van de wet
   van 15 juli 2026). Niet in het model: co-ouderschap (art. 132bis), andere
-  personen ten laste, belastingverminderingen, gewestelijke opcentiemen en
-  gemeentebelasting. Alle bedragen zijn nagekeken in de geïndexeerde tekst
+  personen ten laste en belastingverminderingen. De gewestelijke opcentiemen
+  en de gemeentebelasting zitten in een aparte module (zie hieronder). Alle bedragen zijn nagekeken in de geïndexeerde tekst
   van het WIB 92 voor inkomsten 2026 op FisconetPlus en in het Belgisch
   Staatsblad.
 - **Gemeenschappelijke aanslag:** twee echtgenoten of wettelijk
@@ -64,14 +65,23 @@ en een `clerk.toml` die beide samenbrengt.
   bedragen uit de tekst van het decreet. Die worden volgens art. 4 elk jaar
   op 1 september geïndexeerd; de geïndexeerde bedragen van Opgroeien zitten
   nog niet in het model.
-- **Beschikbaar inkomen van een gezin:** roept beide modellen aan, zonder
-  eigen regels: belastbaar inkomen min federale belasting (na krediet) plus
-  twaalf keer de maandelijkse gezinsbijslag. Vereenvoudigingen: het
-  gezinsinkomen voor de sociale toeslag is het belastbaar inkomen van
-  hetzelfde jaar (in werkelijkheid dat van een vroeger referentiejaar);
-  gewestelijke opcentiemen, gemeentebelasting, sociale bijdragen,
-  startbedragen en participatietoeslagen ontbreken. De echte marginale druk
-  ligt dus hoger.
+- **Opcentiemen en gemeentebelasting:** vanaf de belasting Staat: de
+  gereduceerde belasting Staat (autonomiefactor 24,957 %), de gewestelijke
+  opcentiemen daarop (33,257 % volgens art. 81quater BFW), en de aanvullende
+  gemeentebelasting op de totale belasting. Het percentage van de gemeente is
+  een keuze van de gemeente; het model neemt standaard 7 %, aan te passen met
+  `percentage_gemeentebelasting`. Het terugbetaalbaar krediet wordt pas na
+  de gemeentebelasting verrekend (mijn lezing van art. 175 WIB 92). Alleen
+  het Vlaamse Gewest, zonder belastingverminderingen. **Let op:** ik vond
+  geen Vlaamse tekst die een eigen percentage opcentiemen vastlegt; het model
+  past het percentage van art. 81quater toe.
+- **Beschikbaar inkomen van een gezin:** roept de modellen aan, zonder
+  eigen regels: belastbaar inkomen min belasting (federaal, gewestelijk en
+  gemeentelijk, na krediet) plus twaalf keer de maandelijkse gezinsbijslag.
+  Vereenvoudigingen: het gezinsinkomen voor de sociale toeslag is het
+  belastbaar inkomen van hetzelfde jaar (in werkelijkheid dat van een
+  vroeger referentiejaar); sociale bijdragen, belastingverminderingen,
+  startbedragen en participatietoeslagen ontbreken.
 - **Erfrecht:** de reserve van afstammelingen en van de langstlevende
   echtgenoot, met plaatsvervulling. Inkorting (art. 4.150), aanrekening
   (art. 4.146) en de regel voor feitelijk gescheiden echtgenoten
@@ -81,31 +91,33 @@ en een `clerk.toml` die beide samenbrengt.
 
 Een eigenschapstest controleert voor vier gezinstypes, van 0 tot 80.000 euro
 in stappen van 100 euro, dat het beschikbaar inkomen bij elke stap met
-minstens de helft stijgt. Dat klopt overal, behalve op de inkomensgrenzen
-van de sociale toeslag (art. 18 Groeipakketdecreet). Daar daalt het
-beschikbaar inkomen als het gezin 100 euro meer verdient:
+minstens 46,40 euro stijgt. Die ondergrens volgt uit het hoogste tarief van
+50 % met 7 % gemeentebelasting erbovenop (53,5 %), met tien cent marge voor
+afrondingen. Dat klopt overal, behalve op de inkomensgrenzen van de sociale
+toeslag (art. 18 Groeipakketdecreet). Daar daalt het beschikbaar inkomen als
+het gezin 100 euro meer verdient:
 
 | Gezin | Grens (gezinsinkomen) | Verschil bij 100 euro meer |
 |---|---|---|
-| Alleenstaande ouder, 1 kind | 31.897,53 | −323,36 |
-| | 37.213,79 | −332,96 |
-| Alleenstaande ouder, 3 kinderen | 31.897,53 | −665,00 |
-| | 60.000 | −2.608,96 |
-| Koppel, 2 kinderen, één inkomen | 31.897,53 | −696,72 |
-| | 37.213,79 | −715,92 |
+| Alleenstaande ouder, 1 kind | 31.897,53 | −326,51 |
+| | 37.213,79 | −336,11 |
+| Alleenstaande ouder, 3 kinderen | 31.897,53 | −668,15 |
+| | 60.000 | −2.612,47 |
+| Koppel, 2 kinderen, één inkomen | 31.897,53 | −699,52 |
+| | 37.213,79 | −718,72 |
 | Koppel, 3 kinderen (één gehandicapt), partner verdient 15.000 | 31.897,53 | −620,00 |
-| | 60.000 | −2.602,46 |
+| | 60.000 | −2.605,50 |
 
 Een koppel met drie kinderen en precies 60.000 euro gezinsinkomen verliest
-2.653,46 euro per jaar als het tien euro meer verdient (test 4, met de hand
-nagerekend). Om dat goed te maken, moet het 4.835 euro meer verdienen
-(volgens het model: 64.835 euro gezinsinkomen).
+2.653,79 euro per jaar als het tien euro meer verdient (test 4, met de hand
+nagerekend). Om dat goed te maken, moet het 5.129 euro meer verdienen
+(volgens het model: 65.129 euro gezinsinkomen).
 Er zijn geen andere plaatsen waar meer verdienen zo weinig oplevert; de
-personenbelasting zelf blijft overal onder 50 %.
+belasting zelf blijft overal onder 53,5 %.
 
-Twee kanttekeningen: het model rekent met de niet-geïndexeerde bedragen en
-met het inkomen van hetzelfde jaar, en het laat opcentiemen en
-gemeentebelasting weg. De vallen zelf volgen rechtstreeks uit de tekst van
+Kanttekeningen: het model rekent met de niet-geïndexeerde bedragen, met het
+inkomen van hetzelfde jaar en met 7 % gemeentebelasting, en het laat sociale
+bijdragen weg. De vallen zelf volgen rechtstreeks uit de tekst van
 art. 18: een vast bedrag dat wegvalt boven een grens, zonder afbouw.
 
 ### Interpretatiekeuzes
@@ -153,6 +165,15 @@ toepassen, de overdracht van art. 134, § 4, 3° niet begrenzen, het derde lid
 weglaten, het krediet per echtgenoot begrenzen, ...). Zes overleefden eerst;
 vier daarvan bleken alleen met kinderen een verschil te maken. Met vijf
 gerichte, met de hand nagerekende tests worden ze nu alle achttien gevangen.
+Voor de opcentiemen en de gemeentebelasting zijn het er acht (een andere
+autonomiefactor, de opcentiemen op drie in plaats van vijf decimalen, de
+gemeentebelasting op de gereduceerde belasting Staat, het krediet vergeten
+of vóór de gemeentebelasting aftrekken, ...); alle acht worden gevangen.
+
+Een eigenschapstest ving ook een fout in mijn eigen bewering: dat
+federaal plus gewestelijk "op een cent na" gelijk is aan de belasting Staat.
+Omdat 0,75043 × 1,33257 niet precies 1 is, groeit het verschil met het
+bedrag, tot 6 cent bij 95.942 euro. De test is aangepast.
 
 Bij het zoeken naar die gevallen bleek dat `List.sequence of a, b` in Catala
 de bovengrens **niet** meeneemt (`List.sequence of 0, 3` is `[0; 1; 2]`).
@@ -213,8 +234,6 @@ clerk run tests/test_erfrecht_reserve.catala_en --scope=TestDrieKinderen
 
 ## Plannen
 
-- Gewestelijke opcentiemen en gemeentebelasting toevoegen, zodat de
-  marginale druk in het gezinsmodel volledig is.
 - De geïndexeerde bedragen van het Groeipakket toevoegen, per periode,
   zoals de Franse module `Bmaf`.
 - Meer Belgische tegenhangers van de Franse voorbeelden: minimumloon (GGMMI)

@@ -4,6 +4,8 @@
 
 > Using Groeipakket as GP
 
+> Using Aanvullende_belastingen as AB
+
 # Beschikbaar inkomen van een gezin: personenbelasting en Groeipakket samen
 
 Elke instantie rekent haar eigen regeling uit: de FOD Financiën de
@@ -11,8 +13,9 @@ personenbelasting, Opgroeien de gezinsbijslagen. Een gezin krijgt ze allebei
 tegelijk. Deze module legt beide modellen samen en berekent wat een gezin per
 jaar overhoudt:
 
-**beschikbaar inkomen** = belastbaar inkomen − federale belasting (na
-terugbetaalbaar krediet) + 12 × de maandelijkse gezinsbijslag.
+**beschikbaar inkomen** = belastbaar inkomen − belasting (federaal,
+gewestelijk en gemeentelijk, na terugbetaalbaar krediet) + 12 × de
+maandelijkse gezinsbijslag.
 
 Zo wordt zichtbaar wat een gezin echt overhoudt van extra inkomen, en waar de
 regelingen samen een *val* vormen: een punt waarop meer verdienen minder
@@ -28,10 +31,11 @@ ook niet in. Daarnaast:
   belastbaar inkomen van het gezin in hetzelfde jaar. Het toont dus het
   structurele effect voor een gezin waarvan het inkomen enkele jaren stabiel
   blijft, niet het effect in het jaar zelf.
-- **Belasting.** Alleen de federale basisbelasting min het terugbetaalbare
-  krediet. Gewestelijke opcentiemen, gemeentebelasting,
-  belastingverminderingen en sociale bijdragen ontbreken. De echte
-  marginale druk ligt dus hoger dan hier berekend.
+- **Belasting.** De belasting Staat (basisbelasting na de belastingvrije
+  som), met gewestelijke opcentiemen en aanvullende gemeentebelasting (zie
+  `aanvullende_belastingen.catala_en`), min het terugbetaalbare krediet.
+  Belastingverminderingen en sociale bijdragen ontbreken. Het percentage
+  van de gemeentebelasting is standaard 7 %.
 - **Gezinsbijslag.** Basisbedrag, toeslagen en sociale toeslag voor één
   representatieve maand (standaard juni 2026), maal twaalf. Startbedragen en
   participatietoeslagen tellen niet mee. De bedragen zijn de
@@ -58,8 +62,15 @@ declaration scope NettoGezin:
   input kinderen content list of Kind
   context maand content date
   context gezin_enkel_met_verwanten content boolean
+  context percentage_gemeentebelasting content decimal
   output kinderen_ten_laste content list of PB.Kind
   output belastbaar_inkomen_gezin content money
+  output belasting_staat content money
+  output belastingkrediet content money
+  output basisbelasting_min_krediet content money
+  output aanvullend content AB.AanvullendeBelastingen
+  output totale_belasting content money
+  output gemeentebelasting content money
   output belasting content money
   output gezinsbijslag_per_maand content money
   output gezinsbijslag_per_jaar content money
@@ -87,6 +98,7 @@ verwanten (art. 133, tweede lid).
 scope NettoGezin:
   definition maand equals |2026-06-15|
   definition gezin_enkel_met_verwanten equals true
+  definition percentage_gemeentebelasting equals 0.07
 
   definition kinderen_ten_laste equals
     map each k among kinderen to PB.Kind {
@@ -107,29 +119,67 @@ scope NettoGezin:
 ## Belasting
 
 Een alleenstaande ouder wordt alleen belast (art. 130–134 WIB 92), een koppel
-krijgt een gemeenschappelijke aanslag. In beide gevallen telt de
-basisbelasting min het terugbetaalbare krediet; een negatief bedrag is een
-terugbetaling.
+krijgt een gemeenschappelijke aanslag. Uit beide komen de belasting Staat
+(de basisbelasting na aftrek van de belasting op de belastingvrije som, voor
+beide echtgenoten samen) en het terugbetaalbare krediet.
+
+Daarop volgen de gewestelijke opcentiemen en de gemeentebelasting. Die zijn
+evenredig met de belasting, dus het maakt niet uit of ze per echtgenoot of
+op het totaal worden berekend, op een afronding van een cent na. Het model
+rekent op het totaal. De `belasting` is wat het gezin betaalt; een negatief
+bedrag is een terugbetaling.
 
 ```catala
 scope NettoGezin:
-  definition belasting equals
+  definition belasting_staat equals
     match huishouden with pattern
     -- AlleenstaandeOuder content o:
-         (let r equals
-            output of PB.Personenbelasting with {
-              -- belastbaar_inkomen: o.beroepsinkomsten + o.andere_inkomsten
-              -- kinderen: kinderen_ten_laste
-              -- gezin_enkel_met_verwanten: gezin_enkel_met_verwanten
-              -- netto_beroepsinkomsten: o.beroepsinkomsten
-            }
-          in r.basisbelasting - r.belastingkrediet)
-    -- Koppel content p:
-         (output of PB.GemeenschappelijkeAanslag with {
-            -- echtgenoot1: p.ouder1
-            -- echtgenoot2: p.ouder2
+         (output of PB.Personenbelasting with {
+            -- belastbaar_inkomen: o.beroepsinkomsten + o.andere_inkomsten
             -- kinderen: kinderen_ten_laste
-          }).totale_belasting
+            -- gezin_enkel_met_verwanten: gezin_enkel_met_verwanten
+            -- netto_beroepsinkomsten: o.beroepsinkomsten
+          }).basisbelasting
+    -- Koppel content p:
+         (let u equals
+            (output of PB.GemeenschappelijkeAanslag with {
+               -- echtgenoot1: p.ouder1
+               -- echtgenoot2: p.ouder2
+               -- kinderen: kinderen_ten_laste
+             }).uitkomst
+          in u.echtgenoot1.basisbelasting + u.echtgenoot2.basisbelasting)
+
+  definition belastingkrediet equals
+    match huishouden with pattern
+    -- AlleenstaandeOuder content o:
+         (output of PB.Personenbelasting with {
+            -- belastbaar_inkomen: o.beroepsinkomsten + o.andere_inkomsten
+            -- kinderen: kinderen_ten_laste
+            -- gezin_enkel_met_verwanten: gezin_enkel_met_verwanten
+            -- netto_beroepsinkomsten: o.beroepsinkomsten
+          }).belastingkrediet
+    -- Koppel content p:
+         (let u equals
+            (output of PB.GemeenschappelijkeAanslag with {
+               -- echtgenoot1: p.ouder1
+               -- echtgenoot2: p.ouder2
+               -- kinderen: kinderen_ten_laste
+             }).uitkomst
+          in u.echtgenoot1.belastingkrediet + u.echtgenoot2.belastingkrediet)
+
+  definition basisbelasting_min_krediet equals
+    belasting_staat - belastingkrediet
+
+  definition aanvullend equals
+    output of AB.AanvullendeBelastingen with {
+      -- belasting_staat: belasting_staat
+      -- belastingkrediet: belastingkrediet
+      -- percentage_gemeentebelasting: percentage_gemeentebelasting
+    }
+
+  definition totale_belasting equals aanvullend.totale_belasting
+  definition gemeentebelasting equals aanvullend.gemeentebelasting
+  definition belasting equals aanvullend.te_betalen
 ```
 
 ## Gezinsbijslag

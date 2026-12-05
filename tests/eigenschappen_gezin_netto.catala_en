@@ -6,17 +6,19 @@
 
 # Eigenschappen van het beschikbaar inkomen
 
-## Buiten de inkomensgrenzen van het Groeipakket houdt een gezin altijd minstens de helft over
+## Buiten de inkomensgrenzen van het Groeipakket stijgt het beschikbaar inkomen altijd met minstens 46,40 per 100 euro
 
 Voor vier gezinstypes en beroepsinkomsten van ouder 1 van 0 tot 80.000 euro
 in stappen van 100 euro: zolang de stap geen inkomensgrens van art. 18
 Groeipakketdecreet overschrijdt (31.897,53, 37.213,79 en 60.000 euro
-gezinsinkomen), stijgt het beschikbaar inkomen met minstens 50 euro.
+gezinsinkomen), stijgt het beschikbaar inkomen met minstens 46,40 euro.
 
-Die ondergrens volgt uit het hoogste tarief van 50 % in art. 130. Elke stap
-waarbij het beschikbaar inkomen daalt of minder dan de helft stijgt, ligt dus
-op een inkomensgrens van het Groeipakket. Daar zitten de vallen; het model
-vindt geen andere.
+Die ondergrens volgt uit het hoogste tarief van 50 % in art. 130, verhoogd
+met 7 % gemeentebelasting: 50 % × 1,07 = 53,5 %. De gewestelijke opcentiemen
+veranderen daar bijna niets aan (0,75043 × 1,33257 ≈ 1). De tien cent marge
+onder 46,50 vangt afrondingen op de cent op. Elke stap waarbij het
+beschikbaar inkomen daalt of minder stijgt, ligt dus op een inkomensgrens
+van het Groeipakket. Daar zitten de vallen; het model vindt geen andere.
 
 ```catala
 declaration structure Testgezin:
@@ -67,12 +69,12 @@ declaration rooster content list of money equals
   map each i among List.sequence of 0, 801 to $100 * (decimal of i)
 
 #[test]
-declaration scope EigenschapMinstensDeHelft:
+declaration scope EigenschapMarginaleDruk:
   internal beschikbaar content money
     depends on g content Testgezin, x content money
   output schendingen content list of (integer, money)
 
-scope EigenschapMinstensDeHelft:
+scope EigenschapMarginaleDruk:
   definition beschikbaar of g, x equals
     (output of G.NettoGezin with {
        -- huishouden:
@@ -90,7 +92,7 @@ scope EigenschapMinstensDeHelft:
            (let gezinsinkomen equals x + g.inkomen_partner in
             not (exists t among grenzen such that
                    gezinsinkomen <= t and t < gezinsinkomen + $100)
-            and (beschikbaar of g, (x + $100)) - (beschikbaar of g, x) < $50))
+            and (beschikbaar of g, (x + $100)) - (beschikbaar of g, x) < $46.40))
         to ((number of g.kinderen), x))
   assertion (schendingen = [])
 ```

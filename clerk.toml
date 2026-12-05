@@ -18,5 +18,5 @@ tests   = [ "tests/test_groeipakket.catala_en", "tests/eigenschappen_groeipakket
 
 [[target]]
 name    = "gezin_netto"
-modules = [ "Gezin_netto" ]
-tests   = [ "tests/test_gezin_netto.catala_en", "tests/eigenschappen_gezin_netto.catala_en" ]
+modules = [ "Gezin_netto", "Aanvullende_belastingen" ]
+tests   = [ "tests/test_gezin_netto.catala_en", "tests/eigenschappen_gezin_netto.catala_en", "tests/test_aanvullende_belastingen.catala_en" ]
