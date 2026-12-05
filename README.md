@@ -14,7 +14,7 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 
 | Module | Wetgeving | Franse tegenhanger | Tests |
 |---|---|---|---|
-| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130, 131, 134: federale basisbelasting, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [7 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) |
+| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130–134: federale basisbelasting met kinderen ten laste en terugbetaalbaar belastingkrediet, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [13 kinderen](tests/test_kinderen_ten_laste.catala_en) + [10 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) |
 | [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) + [4 eigenschappen](tests/eigenschappen_erfrecht.catala_en) |
 
 De mappen volgen de aanbevolen projectstructuur uit het
@@ -24,12 +24,18 @@ en een `clerk.toml` die beide samenbrengt.
 
 ### Afbakening
 
-- **Personenbelasting:** alleenstaande zonder personen ten laste. Het
-  vertrekpunt is het belastbaar inkomen. Huwelijksquotiënt,
-  belastingverminderingen, gewestelijke opcentiemen en gemeentebelasting
-  vallen erbuiten, net als het terugbetaalbaar belastingkrediet voor
-  kinderen (art. 134 §3). Alle bedragen zijn nagekeken in de geïndexeerde
-  tekst van het WIB 92 voor inkomsten 2026 op FisconetPlus.
+- **Personenbelasting:** een belastingplichtige die alleen wordt belast,
+  met of zonder kinderen ten laste. Het vertrekpunt is het belastbaar
+  inkomen. Wel in het model: de toeslagen voor kinderen (art. 132, 1°–6°,
+  ook gehandicapte kinderen en kinderen jonger dan drie), de toeslag en de
+  bijkomende toeslag voor alleenstaande ouders (art. 133), het
+  terugbetaalbaar belastingkrediet (art. 134 §3, maximaal 550 euro per kind)
+  en het minimale krediet van 425 euro bij leeflonen (art. 41 van de wet
+  van 15 juli 2026). Niet in het model: co-ouderschap (art. 132bis), andere
+  personen ten laste, gemeenschappelijke aanslag en huwelijksquotiënt,
+  belastingverminderingen, gewestelijke opcentiemen en gemeentebelasting.
+  Alle bedragen zijn nagekeken in de geïndexeerde tekst van het WIB 92 voor
+  inkomsten 2026 op FisconetPlus en in het Belgisch Staatsblad.
 - **Erfrecht:** de reserve van afstammelingen en van de langstlevende
   echtgenoot, met plaatsvervulling. Inkorting (art. 4.150), aanrekening
   (art. 4.146) en de regel voor feitelijk gescheiden echtgenoten
@@ -45,10 +51,21 @@ en een `clerk.toml` die beide samenbrengt.
   beschikbaar deel is altijd de hele rekenboedel, enzovoort. Bij een fout
   toont de test welke invoer de regel breekt.
 
-Om te controleren dat de tests echt fouten vangen, zijn er bewust negen fouten
-in de modellen ingebouwd (een verkeerd tarief, een verschoven schijfgrens, de
-Franse reserveregel, ...). Elke fout werd door minstens één test gevangen;
-een verschoven schijfgrens alleen door een eigenschapstest.
+Om te controleren dat de tests echt fouten vangen, zijn er bewust fouten in
+de modellen ingebouwd: eerst negen (een verkeerd tarief, een verschoven
+schijfgrens, de Franse reserveregel, ...), daarna twaalf in het deel over
+kinderen (een verkeerde toeslag, een gehandicapt kind dat niet dubbel telt,
+de lagen van art. 134 §3 in de verkeerde volgorde, ...). Drie fouten van de
+tweede reeks werden eerst niet gevangen; daarvoor zijn gerichte tests
+bijgekomen. Nu wordt elke fout door minstens één test gevangen.
+
+Een eigenschapstest bracht ook iets in de wet zelf aan het licht. Onder
+13.530 euro belastbaar inkomen kan het krediet voor kinderen sneller stijgen
+dan de belasting, zodat wie meer verdient netto minder betaalt (tot 10 cent
+per extra euro). Dat komt door het aparte barema van art. 134 (30 % vanaf
+11.750 euro tegenover 25 % in art. 130) en verdwijnt vanaf aanslagjaar 2030.
+Een aparte herberekening in Python vond dezelfde inkomens. Of de FOD
+Financiën zo rekent, is niet nagekeken.
 
 Bedragen staan in euro, maar de Engelse Catala-syntaxis schrijft geld met `$`.
 
@@ -65,6 +82,8 @@ Met eigen cijfers rekenen (Windows PowerShell):
 
 ```powershell
 .\bereken.ps1 belasting 28000 38000 45000
+.\bereken.ps1 belasting 15000 -Kinderen 2 -JongerDanDrie 1
+.\bereken.ps1 belasting 18000 -Kinderen 1 -EnkelVerwanten -Beroepsinkomen 18000
 .\bereken.ps1 erfenis -Rekenboedel 400000 -Kinderen 2 -Echtgenoot -Gezinswoning 250000
 ```
 

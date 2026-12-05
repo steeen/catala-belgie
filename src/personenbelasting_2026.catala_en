@@ -7,25 +7,69 @@ Wetboek van de inkomstenbelastingen 1992 (WIB 92).
 
 **Afbakening (bewust klein gehouden):**
 
-- één alleenstaande belastingplichtige, zonder personen ten laste;
+- één belastingplichtige die alleen wordt belast, met of zonder kinderen ten
+  laste;
 - vertrekpunt is het *belastbaar inkomen* (beroepskosten, aftrekken enz. al verrekend);
 - geen huwelijksquotiënt, geen belastingverminderingen, geen opsplitsing
   federaal/gewestelijk, geen gemeentebelasting;
+- geen co-ouderschap (art. 132bis), geen andere personen ten laste dan
+  kinderen (art. 132, 7° en 8°) en geen gehandicapte belastingplichtige;
 - bedragen in euro (Catala's Engelse syntax schrijft geld als `$`).
 
-**Bron voor alle bedragen:** de geïndexeerde tekst van art. 130, 131 en 134
+**Bron voor alle bedragen:** de geïndexeerde tekst van art. 130 tot 134
 WIB 92 voor inkomsten 2026 / aanslagjaar 2027 op FisconetPlus (FOD
-Financiën), geraadpleegd op 4 december 2026. Voor art. 131 ook de wet van
-15 juli 2026 tot hervorming van de personenbelasting (BS 29 juli 2026).
+Financiën), geraadpleegd op 4 en 5 december 2026, en de wet van 15 juli 2026
+tot hervorming van de personenbelasting (BS 29 juli 2026).
 
 ```catala-metadata
+declaration structure Kind:
+  data gehandicapt content boolean
+  data jonger_dan_drie_zonder_kinderopvang content boolean
+
 declaration scope Personenbelasting:
   input belastbaar_inkomen content money
+  context kinderen content list of Kind
+  context gezin_enkel_met_verwanten content boolean
+  context netto_beroepsinkomsten content money
+  context leeflonen content money
+  output aantal_kinderen_gewogen content integer
+  output toeslag_kinderen content money
+  output toeslag_alleenstaande_ouder content money
+  output bijkomende_toeslag_alleenstaande_ouder content money
   output belasting_volgens_schijven content money
   context output belastingvrije_som content money
   output belasting_op_belastingvrije_som content money
   output vermindering_belastingvrije_som content money
   output basisbelasting content money
+  output niet_verrekenbaar content money
+  output deel_kinderen content money
+  output deel_bijkomende_toeslag content money
+  output maximum_krediet_kinderen content money
+  output minimaal_krediet content money
+  output belastingkrediet content money
+```
+
+## Invoer over het gezin
+
+Zonder verdere invoer rekent het model met een alleenstaande zonder kinderen.
+`kinderen` is de lijst van kinderen ten laste. Per kind wordt gevraagd of het
+als gehandicapt wordt aangemerkt en of het op 1 januari van het aanslagjaar
+jonger is dan drie jaar zonder dat voor dat kind de vermindering voor
+kinderopvang (art. 145/35) wordt gevraagd.
+
+De drie andere gegevens zijn alleen nodig voor art. 133 en voor het minimale
+belastingkrediet: of het gezin op 1 januari van het aanslagjaar alleen
+bestaat uit kinderen, ascendenten en zijverwanten tot de tweede graad, de
+netto-beroepsinkomsten zonder werkloosheidsuitkeringen, leeflonen, pensioenen
+en afzonderlijk belastbare inkomsten, en het deel van het inkomen dat uit
+leeflonen bestaat.
+
+```catala
+scope Personenbelasting:
+  definition kinderen equals []
+  definition gezin_enkel_met_verwanten equals false
+  definition netto_beroepsinkomsten equals $0
+  definition leeflonen equals $0
 ```
 
 ## Artikel 130 WIB 92 – belastingschijven
@@ -54,7 +98,7 @@ scope Personenbelasting:
 Toelichting bij de vaste bedragen: 4.180 = 25 % van 16.720;
 9.296 = 4.180 + 40 % van 12.790; 18.998 = 9.296 + 45 % van 21.560.
 
-## Artikel 131 WIB 92 – belastingvrije som
+## Artikel 131 WIB 92 – basisbedrag van de belastingvrije som
 
 Elke belastingplichtige heeft recht op een belastingvrij basisbedrag.
 
@@ -69,15 +113,89 @@ vóór indexering.
 "een basisbedrag van 11.550 euro (geïndexeerd bedrag)". De verhoging met
 2.030 euro voor een gehandicapte belastingplichtige valt buiten dit model.
 
-De belastingvrije som is een `context`-variabele: standaard 11.550 euro, maar
-een andere scope (later: toeslagen voor kinderen, art. 132) kan ze verhogen.
+```catala
+declaration basisbedrag content money equals $11,550
+```
+
+## Artikel 132 WIB 92 – toeslagen voor kinderen ten laste
+
+FisconetPlus (art. 132 WIB 92, inkomsten 2026): het basisbedrag wordt
+verhoogd met:
+
+- 1° 2.130 euro voor één kind;
+- 2° 5.130 euro voor twee kinderen;
+- 3° 11.440 euro voor drie kinderen;
+- 4° 18.510 euro voor vier kinderen;
+- 5° 18.510 euro plus 7.070 euro per kind boven het vierde;
+- 6° 740 euro per kind dat op 1 januari van het aanslagjaar jonger is dan
+  drie jaar, als voor dat kind geen vermindering voor kinderopvang wordt
+  gevraagd.
+
+Als gehandicapt aangemerkte kinderen tellen voor twee voor 1° tot 6°. De
+bedragen in 1° en 2° zijn verhoogd door de wet van 15 juli 2026 en gelden
+vanaf aanslagjaar 2027.
 
 ```catala
 scope Personenbelasting:
-  definition belastingvrije_som equals $11,550
+  definition aantal_kinderen_gewogen equals
+    number of kinderen
+      + number of (list of k among kinderen such that k.gehandicapt)
+
+  definition toeslag_kinderen equals
+    (if aantal_kinderen_gewogen = 0 then $0
+     else if aantal_kinderen_gewogen = 1 then $2,130
+     else if aantal_kinderen_gewogen = 2 then $5,130
+     else if aantal_kinderen_gewogen = 3 then $11,440
+     else $18,510 + $7,070 * decimal of (aantal_kinderen_gewogen - 4))
+    + $740 * decimal of (
+        number of (list of k among kinderen such that
+          k.jonger_dan_drie_zonder_kinderopvang)
+        + number of (list of k among kinderen such that
+          k.jonger_dan_drie_zonder_kinderopvang and k.gehandicapt))
+```
+
+## Artikel 133 WIB 92 – alleenstaande ouder
+
+FisconetPlus (art. 133 WIB 92, inkomsten 2026): een belastingplichtige die
+alleen wordt belast en één of meer kinderen ten laste heeft, krijgt een
+toeslag van 1.980 euro.
+
+Die toeslag wordt verhoogd als aan alle drie de voorwaarden is voldaan:
+het gezin bestaat op 1 januari van het aanslagjaar alleen uit kinderen,
+ascendenten en zijverwanten tot de tweede graad; het belastbaar inkomen is
+lager dan 24.990 euro; de netto-beroepsinkomsten zijn minstens 4.200 euro.
+De bijkomende toeslag is 1.290 euro tot een belastbaar inkomen van
+19.720 euro, en daalt daarna lineair tot nul bij 24.990 euro. Deze regel
+geldt vanaf aanslagjaar 2027.
+
+```catala
+scope Personenbelasting:
+  definition toeslag_alleenstaande_ouder equals
+    if number of kinderen > 0 then $1,980 else $0
+
+  definition bijkomende_toeslag_alleenstaande_ouder equals
+    if toeslag_alleenstaande_ouder > $0
+       and gezin_enkel_met_verwanten
+       and belastbaar_inkomen < $24,990
+       and netto_beroepsinkomsten >= $4,200
+    then
+      (if belastbaar_inkomen <= $19,720 then $1,290
+       else $1,290 * (($24,990 - belastbaar_inkomen) / ($24,990 - $19,720)))
+    else $0
 ```
 
 ## Artikel 134 WIB 92 – belasting op de belastingvrije som
+
+§1: de belastingvrije som is het totaal van het basisbedrag en de toeslagen
+van art. 132 en 133. Ze blijft een `context`-variabele, zodat een test ze
+rechtstreeks kan opgeven.
+
+```catala
+scope Personenbelasting:
+  definition belastingvrije_som equals
+    basisbedrag + toeslag_alleenstaande_ouder
+      + toeslag_kinderen + bijkomende_toeslag_alleenstaande_ouder
+```
 
 §2 (FisconetPlus, inkomsten 2026): de overeenkomstig artikel 130 berekende
 basisbelasting wordt verminderd met de belasting op de belastingvrije som.
@@ -94,32 +212,33 @@ van de wet van 15 juli 2026). Vaste bedragen: 2.937,50 = 25 % van 11.750;
 4.428,50 = 2.937,50 + 30 % van 4.970; 8.884,50 = 4.428,50 + 40 % van 11.140;
 19.329 = 8.884,50 + 45 % van 23.210.
 
+Het barema staat in een aparte functie, omdat §3 het ook op delen van de
+belastingvrije som toepast.
+
 ```catala
+declaration barema_belastingvrije_som content money
+  depends on bedrag content money
+  equals
+    if bedrag <= $11,750 then
+      bedrag * 25%
+    else if bedrag <= $16,720 then
+      $2,937.50 + (bedrag - $11,750) * 30%
+    else if bedrag <= $27,860 then
+      $4,428.50 + (bedrag - $16,720) * 40%
+    else if bedrag <= $51,070 then
+      $8,884.50 + (bedrag - $27,860) * 45%
+    else
+      $19,329 + (bedrag - $51,070) * 50%
+
 scope Personenbelasting:
   assertion belastbaar_inkomen >= $0
   assertion belastingvrije_som >= $0
+  assertion netto_beroepsinkomsten >= $0
+  assertion leeflonen >= $0
 
   definition belasting_op_belastingvrije_som equals
-    if belastingvrije_som <= $11,750 then
-      belastingvrije_som * 25%
-    else if belastingvrije_som <= $16,720 then
-      $2,937.50 + (belastingvrije_som - $11,750) * 30%
-    else if belastingvrije_som <= $27,860 then
-      $4,428.50 + (belastingvrije_som - $16,720) * 40%
-    else if belastingvrije_som <= $51,070 then
-      $8,884.50 + (belastingvrije_som - $27,860) * 45%
-    else
-      $19,329 + (belastingvrije_som - $51,070) * 50%
-```
+    barema_belastingvrije_som of belastingvrije_som
 
-§3 zet het deel dat niet van de basisbelasting kan worden afgetrokken alleen
-om in een terugbetaalbaar belastingkrediet voor zover het betrekking heeft
-op toeslagen voor kinderen ten laste (art. 132, eerste lid, 1° tot 6°). Voor
-een alleenstaande zonder kinderen gaat dat deel verloren: de vermindering is
-begrensd tot de basisbelasting. Het belastingkrediet zit niet in dit model.
-
-```catala
-scope Personenbelasting:
   definition vermindering_belastingvrije_som equals
     if belasting_op_belastingvrije_som > belasting_volgens_schijven then
       belasting_volgens_schijven
@@ -129,3 +248,110 @@ scope Personenbelasting:
   definition basisbelasting equals
     belasting_volgens_schijven - vermindering_belastingvrije_som
 ```
+
+## Artikel 134 §3 WIB 92 – terugbetaalbaar belastingkrediet
+
+Het deel van de belasting op de belastingvrije som dat niet van de
+basisbelasting kan worden afgetrokken, wordt omgezet in een terugbetaalbaar
+belastingkrediet, maar alleen voor zover het betrekking heeft op de toeslagen
+voor kinderen (art. 132, 1° tot 6°). Om dat deel te bepalen:
+
+- wordt de belastingvrije som geacht achtereenvolgens te bestaan uit het
+  basisbedrag, dan de toeslagen van art. 132, 7° en 8°, en art. 133, eerste
+  lid, dan de toeslagen voor kinderen, en als laatste de bijkomende toeslag
+  van art. 133, tweede lid;
+- wordt geen rekening gehouden met het deel van de belastingvrije som dat
+  het belastbaar inkomen overschrijdt en niet uit die laatste twee lagen
+  bestaat.
+
+Het niet-verrekenbare deel valt dus eerst toe aan de bovenste laag (de
+bijkomende toeslag), daarna aan de toeslagen voor kinderen. Wat daaronder
+ligt, gaat verloren.
+
+```catala
+scope Personenbelasting:
+  definition niet_verrekenbaar equals
+    (let onderste_lagen equals
+       basisbedrag + toeslag_alleenstaande_ouder in
+     let onderste_mee_in_rekening equals
+       if onderste_lagen > belastbaar_inkomen then belastbaar_inkomen
+       else onderste_lagen in
+     let belasting equals
+       barema_belastingvrije_som of (onderste_mee_in_rekening
+         + toeslag_kinderen + bijkomende_toeslag_alleenstaande_ouder) in
+     if belasting > belasting_volgens_schijven then
+       belasting - belasting_volgens_schijven
+     else $0)
+
+  definition deel_bijkomende_toeslag equals
+    (let onder equals
+       (if basisbedrag + toeslag_alleenstaande_ouder > belastbaar_inkomen
+        then belastbaar_inkomen
+        else basisbedrag + toeslag_alleenstaande_ouder)
+       + toeslag_kinderen in
+     let laag equals
+       barema_belastingvrije_som of (onder + bijkomende_toeslag_alleenstaande_ouder)
+         - barema_belastingvrije_som of onder in
+     if niet_verrekenbaar < laag then niet_verrekenbaar else laag)
+
+  definition deel_kinderen equals
+    (let onder equals
+       if basisbedrag + toeslag_alleenstaande_ouder > belastbaar_inkomen
+       then belastbaar_inkomen
+       else basisbedrag + toeslag_alleenstaande_ouder in
+     let laag equals
+       barema_belastingvrije_som of (onder + toeslag_kinderen)
+         - barema_belastingvrije_som of onder in
+     let rest equals niet_verrekenbaar - deel_bijkomende_toeslag in
+     if rest < laag then rest else laag)
+```
+
+Het krediet voor kinderen bedraagt hoogstens 550 euro per kind. Dat bedrag
+wordt niet geïndexeerd (FisconetPlus, art. 134 WIB 92, inkomsten 2026);
+gehandicapte kinderen tellen voor twee. Het deel dat op de bijkomende
+toeslag van art. 133 betrekking heeft, wordt ook terugbetaald en verhoogt
+het maximum met hetzelfde bedrag (§3, vijfde lid, 1° en 3°).
+
+```catala
+scope Personenbelasting:
+  definition maximum_krediet_kinderen equals
+    $550 * decimal of aantal_kinderen_gewogen
+```
+
+## Minimaal belastingkrediet voor kinderen (AJ 2027–2029)
+
+Art. 41 van de wet van 15 juli 2026 (BS 29 juli 2026, p. 40207–40208)
+verhoogt het krediet tot een minimum van 425 euro per kind voor aanslagjaar
+2027. Gehandicapte kinderen tellen voor twee, en het bedrag wordt niet
+geïndexeerd. Er zijn twee voorwaarden:
+
+- het inkomen bestaat voor minstens 7.104 euro uit leeflonen;
+- de toeslag voor kinderen van art. 132, 1° tot 5° (dus zonder de toeslag
+  voor kinderen jonger dan drie jaar), is niet hoger dan 5.130 euro.
+
+De vermindering van §4 van dat artikel (via art. 174/1 WIB 92) valt buiten
+dit model.
+
+```catala
+scope Personenbelasting:
+  definition minimaal_krediet equals
+    if number of kinderen > 0
+       and leeflonen >= $7,104
+       and aantal_kinderen_gewogen <= 2
+    then $425 * decimal of aantal_kinderen_gewogen
+    else $0
+
+  definition belastingkrediet equals
+    (let krediet_kinderen equals
+       if deel_kinderen > maximum_krediet_kinderen then maximum_krediet_kinderen
+       else deel_kinderen in
+     let gewoon equals krediet_kinderen + deel_bijkomende_toeslag in
+     if gewoon < minimaal_krediet then minimaal_krediet else gewoon)
+```
+
+Over het minimale krediet: de wet zegt dat "het bedrag van het
+belastingkrediet voor kinderen ten laste" wordt verhoogd tot 425 euro per
+kind. Het model vergelijkt dat minimum met het hele krediet, inclusief het
+deel voor de bijkomende toeslag. Dat is een interpretatiekeuze; in de
+gevallen met leeflonen is die bijkomende toeslag meestal nul, omdat leeflonen
+niet meetellen voor de netto-beroepsinkomsten van 4.200 euro.

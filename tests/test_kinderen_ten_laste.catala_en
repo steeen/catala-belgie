@@ -1,0 +1,334 @@
+> Using Personenbelasting_2026
+
+# Tests voor kinderen ten laste
+
+De verwachte bedragen zijn met de hand uitgerekend en daarna gecontroleerd
+met een aparte Python-herberekening die niets uit het Catala-model gebruikt.
+Bij elke test staat de berekening.
+
+```catala
+declaration kind content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }
+
+declaration kind_gehandicapt content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: true -- jonger_dan_drie_zonder_kinderopvang: false }
+
+declaration kind_jonger_dan_drie content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: true }
+
+declaration baby_gehandicapt content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: true -- jonger_dan_drie_zonder_kinderopvang: true }
+```
+
+## Eén kind, laag inkomen: deel van het krediet
+
+Belastbaar inkomen 15.000 euro. Belastingvrije som 11.550 + 1.980 + 2.130 =
+15.660 euro. Belasting volgens de schijven: 3.750 euro, dus de basisbelasting
+is nul. Het basisbedrag en de toeslag voor alleenstaande ouders (samen 13.530)
+liggen onder het inkomen en tellen volledig mee: barema op 15.660 = 4.110,50;
+niet verrekenbaar 4.110,50 − 3.750 = 360,50. De laag voor het kind is
+barema(15.660) − barema(13.530) = 639, dus het hele restant komt van het kind.
+Krediet 360,50 euro (onder het maximum van 550).
+
+```catala
+#[test]
+declaration scope TestEenKindLaagInkomen:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestEenKindLaagInkomen:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $15,000
+      -- kinderen: [kind] }
+  assertion (b.belastingvrije_som = $15,660)
+  assertion (b.basisbelasting = $0)
+  assertion (b.belastingkrediet = $360.50)
+```
+
+## Twee kinderen, geen inkomen: maximumkrediet
+
+Zonder inkomen telt alleen de laag voor de kinderen mee: barema op 5.130 =
+1.282,50 euro. Het maximum is 2 × 550 = 1.100 euro.
+
+```catala
+#[test]
+declaration scope TestTweeKinderenZonderInkomen:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestTweeKinderenZonderInkomen:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $0
+      -- kinderen: [kind; kind] }
+  assertion (b.belastingvrije_som = $18,660)
+  assertion (b.deel_kinderen = $1,282.50)
+  assertion (b.belastingkrediet = $1,100)
+```
+
+## Twee kinderen, gewoon inkomen: geen krediet
+
+Inkomen 40.000: schijven 14.016,50; barema op 18.660 = 5.204,50; basisbelasting
+8.812 euro. Alles is verrekenbaar, dus geen krediet.
+
+```catala
+#[test]
+declaration scope TestTweeKinderenGewoonInkomen:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestTweeKinderenGewoonInkomen:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $40,000
+      -- kinderen: [kind; kind] }
+  assertion (b.basisbelasting = $8,812)
+  assertion (b.belastingkrediet = $0)
+```
+
+## Drie kinderen, één gehandicapt en één jonger dan drie
+
+Het gehandicapte kind telt voor twee: vier kinderen, toeslag 18.510, plus
+740 voor het kind jonger dan drie: 19.250. Belastingvrije som
+11.550 + 1.980 + 19.250 = 32.780. Inkomen 30.000: schijven 9.516,50; barema op
+32.780 = 11.098,50; basisbelasting nul; niet verrekenbaar 1.582 euro, allemaal
+uit de laag voor de kinderen. Maximum 4 × 550 = 2.200, dus krediet 1.582.
+
+```catala
+#[test]
+declaration scope TestGehandicaptEnJong:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestGehandicaptEnJong:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $30,000
+      -- kinderen: [kind_gehandicapt; kind; kind_jonger_dan_drie] }
+  assertion (b.aantal_kinderen_gewogen = 4)
+  assertion (b.toeslag_kinderen = $19,250)
+  assertion (b.basisbelasting = $0)
+  assertion (b.belastingkrediet = $1,582)
+```
+
+## Gehandicapte baby: dubbel voor alle toeslagen
+
+Telt voor twee kinderen (5.130) en twee keer 740: toeslag 6.610. Maximum
+krediet 2 × 550.
+
+```catala
+#[test]
+declaration scope TestGehandicapteBaby:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestGehandicapteBaby:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $5,000
+      -- kinderen: [baby_gehandicapt] }
+  assertion (b.toeslag_kinderen = $6,610)
+  assertion (b.maximum_krediet_kinderen = $1,100)
+  assertion (b.belastingkrediet = $1,100)
+```
+
+## Alleenstaande ouder met bijkomende toeslag
+
+Inkomen 18.000 (onder 19.720), gezin alleen met verwanten, voldoende
+beroepsinkomsten: volle bijkomende toeslag 1.290. Belastingvrije som 16.950;
+schijven 4.692; barema 4.520,50; basisbelasting 171,50.
+
+```catala
+#[test]
+declaration scope TestBijkomendeToeslagVol:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestBijkomendeToeslagVol:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $18,000
+      -- kinderen: [kind]
+      -- gezin_enkel_met_verwanten: true
+      -- netto_beroepsinkomsten: $18,000 }
+  assertion (b.bijkomende_toeslag_alleenstaande_ouder = $1,290)
+  assertion (b.basisbelasting = $171.50)
+```
+
+Inkomen 22.000: 1.290 × (24.990 − 22.000) / (24.990 − 19.720) = 731,90.
+Basisbelasting 6.292 − 4.330,07 = 1.961,93.
+
+```catala
+#[test]
+declaration scope TestBijkomendeToeslagAfbouw:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestBijkomendeToeslagAfbouw:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $22,000
+      -- kinderen: [kind]
+      -- gezin_enkel_met_verwanten: true
+      -- netto_beroepsinkomsten: $22,000 }
+  assertion (b.bijkomende_toeslag_alleenstaande_ouder = $731.90)
+  assertion (b.basisbelasting = $1,961.93)
+```
+
+Zonder de gezinsvoorwaarde, of met te weinig beroepsinkomsten, of vanaf
+24.990 euro, is er geen bijkomende toeslag.
+
+```catala
+#[test]
+declaration scope TestBijkomendeToeslagVoorwaarden:
+  internal toeslag content money
+    depends on inkomen content money, gezin content boolean, netto content money
+  output zonder_gezin content money
+  output te_weinig_beroepsinkomen content money
+  output op_de_grens content money
+
+scope TestBijkomendeToeslagVoorwaarden:
+  definition toeslag of inkomen, gezin, netto equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+      -- kinderen: [kind]
+      -- gezin_enkel_met_verwanten: gezin
+      -- netto_beroepsinkomsten: netto }).bijkomende_toeslag_alleenstaande_ouder
+  definition zonder_gezin equals toeslag of $18,000, false, $18,000
+  definition te_weinig_beroepsinkomen equals toeslag of $18,000, true, $4,199.99
+  definition op_de_grens equals toeslag of $24,990, true, $24,990
+  assertion (zonder_gezin = $0)
+  assertion (te_weinig_beroepsinkomen = $0)
+  assertion (op_de_grens = $0)
+```
+
+## Krediet ook voor de bijkomende toeslag
+
+Inkomen 10.000 met bijkomende toeslag. Het basisbedrag en de toeslag van
+1.980 (samen 13.530) tellen maar mee tot het inkomen van 10.000. Barema op
+10.000 + 2.130 + 1.290 = 13.420 is 3.438,50; schijven 2.500; niet
+verrekenbaar 938,50. Daarvan gaat eerst 387 naar de bovenste laag (de
+bijkomende toeslag) en dan 551,50 naar de kinderlaag, begrensd tot 550.
+Krediet 550 + 387 = 937 euro.
+
+```catala
+#[test]
+declaration scope TestKredietBijkomendeToeslag:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestKredietBijkomendeToeslag:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $10,000
+      -- kinderen: [kind]
+      -- gezin_enkel_met_verwanten: true
+      -- netto_beroepsinkomsten: $10,000 }
+  assertion (b.deel_bijkomende_toeslag = $387)
+  assertion (b.deel_kinderen = $551.50)
+  assertion (b.belastingkrediet = $937)
+```
+
+## Minimaal krediet bij leeflonen
+
+Zelfde gezin als de eerste test (krediet 360,50), maar het inkomen bestaat uit
+leeflonen: het krediet wordt opgetrokken tot 425 euro. Met drie kinderen is
+de toeslag hoger dan 5.130 euro en geldt het minimum niet.
+
+```catala
+#[test]
+declaration scope TestMinimaalKrediet:
+  output met_leefloon content money
+  output drie_kinderen content money
+
+scope TestMinimaalKrediet:
+  definition met_leefloon equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $15,000
+      -- kinderen: [kind]
+      -- leeflonen: $15,000 }).belastingkrediet
+  definition drie_kinderen equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $15,000
+      -- kinderen: [kind; kind; kind]
+      -- leeflonen: $15,000 }).minimaal_krediet
+  assertion (met_leefloon = $425)
+  assertion (drie_kinderen = $0)
+```
+
+## Volgorde van de lagen bij een gedeeltelijk krediet
+
+Toegevoegd na de mutatietest, die een omgekeerde volgorde niet ving.
+Inkomen 15.500, één kind, bijkomende toeslag: belastingvrije som 16.950.
+Schijven 3.875; barema 4.520,50; niet verrekenbaar 645,50. Eerst de
+bovenste laag (bijkomende toeslag): barema(16.950) − barema(15.660) = 410.
+Wat overblijft voor de kinderlaag: 235,50. Krediet 410 + 235,50 = 645,50.
+Wie de kinderlaag eerst zou nemen, kwam op 550 + 410 = 960 euro.
+
+```catala
+#[test]
+declaration scope TestVolgordeLagen:
+  output b content Personenbelasting_2026.Personenbelasting
+
+scope TestVolgordeLagen:
+  definition b equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $15,500
+      -- kinderen: [kind]
+      -- gezin_enkel_met_verwanten: true
+      -- netto_beroepsinkomsten: $15,500 }
+  assertion (b.deel_bijkomende_toeslag = $410)
+  assertion (b.deel_kinderen = $235.50)
+  assertion (b.belastingkrediet = $645.50)
+```
+
+## Drempel van 7.104 euro leeflonen, tot op de cent
+
+```catala
+#[test]
+declaration scope TestDrempelLeeflonen:
+  internal krediet content money depends on leefloon content money
+  output net_onder content money
+  output op_de_drempel content money
+
+scope TestDrempelLeeflonen:
+  definition krediet of leefloon equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $15,000
+      -- kinderen: [kind]
+      -- leeflonen: leefloon }).belastingkrediet
+  definition net_onder equals krediet of $7,103.99
+  definition op_de_drempel equals krediet of $7,104
+  assertion (net_onder = $360.50)
+  assertion (op_de_drempel = $425)
+```
+
+## Onafhankelijke controle: Numb3rs
+
+Numb3rs ("Belastingvrije som 2026: 11.550 euro, plus per kind", 6 oktober
+2026) rekent één voorbeeld uit: een werknemer met 40.000 euro belastbaar
+inkomen, gemeenschappelijke aanslag, met het hoogste inkomen, dus de toeslagen
+voor twee kinderen gaan naar hem. Zijn belastingvrije som is
+11.550 + 5.130 = 16.680 euro, de belasting erop 4.416,50 euro en de
+basisbelasting 9.600 euro (zonder kinderen 11.129 euro).
+
+Dit model rekent met een alleenstaande, die ook de toeslag van art. 133
+krijgt. Daarom geeft de test de belastingvrije som van 16.680 euro zelf op,
+en controleert hij apart dat twee kinderen een toeslag van 5.130 euro geven.
+
+```catala
+#[test]
+declaration scope TestNumb3rsTweeKinderen:
+  output met_kinderen content Personenbelasting_2026.Personenbelasting
+  output toeslag content money
+
+scope TestNumb3rsTweeKinderen:
+  definition met_kinderen equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $40,000
+      -- belastingvrije_som: $16,680 }
+  definition toeslag equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: $40,000
+      -- kinderen: [kind; kind] }).toeslag_kinderen
+  assertion (toeslag = $5,130)
+  assertion (met_kinderen.belasting_op_belastingvrije_som = $4,416.50)
+  assertion (met_kinderen.basisbelasting = $9,600)
+```

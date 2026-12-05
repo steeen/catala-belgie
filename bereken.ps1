@@ -1,4 +1,4 @@
-<#
+﻿<#
 Laat de Catala-modellen rekenen met eigen invoer.
 
 Voorbeelden:
@@ -6,6 +6,11 @@ Voorbeelden:
   .\bereken.ps1 belasting 20000 30000 60000
   .\bereken.ps1 erfenis -Rekenboedel 400000 -Kinderen 2 -Echtgenoot -Gezinswoning 250000
   .\bereken.ps1 erfenis -Rekenboedel 200000 -Kinderen 1 -VerworpenZonderOpvolgers 1
+
+Bij belasting: -Kinderen is het aantal kinderen ten laste, -Gehandicapt en
+-JongerDanDrie zeggen hoeveel daarvan gehandicapt zijn of jonger dan drie jaar
+(zonder vermindering kinderopvang). Jonge kinderen worden eerst aan de kinderen
+zonder handicap toegekend.
 
 Elke berekening gebeurt door de Catala-interpreter zelf, niet door dit script.
 #>
@@ -17,7 +22,12 @@ param(
   [int]$VerworpenZonderOpvolgers = 0,
   [int]$VerworpenMetOpvolgers = 0,
   [switch]$Echtgenoot,
-  [decimal]$Gezinswoning = 0
+  [decimal]$Gezinswoning = 0,
+  [int]$Gehandicapt = 0,
+  [int]$JongerDanDrie = 0,
+  [switch]$EnkelVerwanten,
+  [decimal]$Beroepsinkomen = 0,
+  [decimal]$Leeflonen = 0
 )
 
 $map = $PSScriptRoot
@@ -32,9 +42,21 @@ function Invoke-Catala([string]$bestand, [string]$scope, [hashtable]$invoer) {
 
 if ($Model -eq 'belasting') {
   if (-not $Inkomen) { throw 'Geef minstens één belastbaar inkomen op, bv. .\bereken.ps1 belasting 45000' }
+  if ($Gehandicapt -gt $Kinderen -or $JongerDanDrie -gt $Kinderen) { throw 'Meer gehandicapte of jonge kinderen dan kinderen.' }
+  $kinderlijst = @()
+  for ($n = 0; $n -lt $Kinderen; $n++) {
+    $metHandicap = $n -ge ($Kinderen - $Gehandicapt)
+    $kinderlijst += @{ gehandicapt = [bool]$metHandicap; jonger_dan_drie_zonder_kinderopvang = ($n -lt $JongerDanDrie) }
+  }
   foreach ($i in $Inkomen) {
-    Write-Host "`nBelastbaar inkomen: $($i.ToString('N2'))" -ForegroundColor Cyan
-    Invoke-Catala 'src/personenbelasting_2026.catala_en' 'Personenbelasting' @{ belastbaar_inkomen = $i }
+    Write-Host "`nBelastbaar inkomen: $($i.ToString('N2')), $Kinderen kind(eren) ten laste" -ForegroundColor Cyan
+    Invoke-Catala 'src/personenbelasting_2026.catala_en' 'Personenbelasting' @{
+      belastbaar_inkomen        = $i
+      kinderen                  = [object[]]$kinderlijst
+      gezin_enkel_met_verwanten = [bool]$EnkelVerwanten
+      netto_beroepsinkomsten    = $Beroepsinkomen
+      leeflonen                 = $Leeflonen
+    }
   }
 }
 else {

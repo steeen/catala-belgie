@@ -209,3 +209,186 @@ scope EigenschapBaremaBelastingvrijeSom:
   assertion (te_steil = [])
   assertion (sprongen = [])
 ```
+
+## Gezinnen met kinderen
+
+De volgende eigenschappen gelden voor tien gezinstypes, op een raster van
+0 tot 60.000 euro in stappen van 25 euro. Dat zijn 2.401 inkomens per
+gezinstype. Met *netto* wordt de basisbelasting min het terugbetaalbaar
+belastingkrediet bedoeld; een negatief bedrag is een terugbetaling.
+
+```catala
+declaration rooster_gezinnen content list of money equals
+  map each i among List.sequence of 0, 2400 to stap * (decimal of i)
+
+declaration structure Gezin:
+  data kinderen content list of Personenbelasting_2026.Kind
+  data enkel_verwanten content boolean
+  data beroepsinkomsten_gelijk_aan_inkomen content boolean
+  data leeflonen content money
+
+declaration k content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }
+
+declaration k_handicap content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: true -- jonger_dan_drie_zonder_kinderopvang: false }
+
+declaration k_jong content Personenbelasting_2026.Kind equals
+  Personenbelasting_2026.Kind {
+    -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: true }
+
+declaration gezin content Gezin
+  depends on kinderen content list of Personenbelasting_2026.Kind,
+    verwanten content boolean, leefloon content money
+  equals Gezin {
+    -- kinderen: kinderen
+    -- enkel_verwanten: verwanten
+    -- beroepsinkomsten_gelijk_aan_inkomen: verwanten
+    -- leeflonen: leefloon }
+
+declaration gezinnen content list of Gezin equals
+  [ gezin of [], false, $0;
+    gezin of [k], false, $0;
+    gezin of [k; k], false, $0;
+    gezin of [k; k; k], false, $0;
+    gezin of [k; k; k; k; k], false, $0;
+    gezin of [k_handicap; k_jong], false, $0;
+    gezin of [k], true, $0;
+    gezin of [k; k_jong], true, $0;
+    gezin of [k], false, $8,000;
+    gezin of [k_handicap], false, $8,000 ]
+
+## Grenzen waar iets verandert voor gezinnen.
+declaration grenzen_gezinnen content list of money equals
+  [$11,550; $11,750; $13,530; $16,720; $19,720; $24,990; $27,860; $29,510]
+```
+
+### 8. Het krediet blijft binnen de wettelijke grenzen
+
+Het krediet is nooit negatief en nooit hoger dan 550 euro per (gewogen) kind
+plus het deel voor de bijkomende toeslag, behalve waar het minimale krediet
+van 425 euro per kind geldt. Zonder kinderen is er geen krediet.
+
+```catala
+#[test]
+declaration scope EigenschapKredietBegrensd:
+  internal b content Personenbelasting_2026.Personenbelasting
+    depends on inkomen content money, g content Gezin
+  output schendingen content list of money
+
+scope EigenschapKredietBegrensd:
+  definition b of inkomen, g equals
+    output of Personenbelasting_2026.Personenbelasting with {
+      -- belastbaar_inkomen: inkomen
+      -- kinderen: g.kinderen
+      -- gezin_enkel_met_verwanten: g.enkel_verwanten
+      -- netto_beroepsinkomsten:
+           if g.beroepsinkomsten_gelijk_aan_inkomen then inkomen else $0
+      -- leeflonen: if g.leeflonen > inkomen then inkomen else g.leeflonen }
+  definition schendingen equals
+    list of x among rooster_gezinnen such that
+      exists g among gezinnen such that (
+        (b of x, g).belastingkrediet < $0
+        or ((b of x, g).belastingkrediet
+              > (b of x, g).maximum_krediet_kinderen
+                  + (b of x, g).deel_bijkomende_toeslag
+            and (b of x, g).belastingkrediet != (b of x, g).minimaal_krediet)
+        or (number of g.kinderen = 0 and (b of x, g).belastingkrediet != $0))
+  assertion (schendingen = [])
+```
+
+### 9. Een kind meer geeft nooit meer netto belasting
+
+Voor elk inkomen: met een extra kind is de netto belasting nooit hoger, en een
+gehandicapt kind geeft nooit meer belasting dan een kind zonder handicap.
+
+```catala
+#[test]
+declaration scope EigenschapKindVerlaagtBelasting:
+  internal netto content money
+    depends on inkomen content money,
+      kinderen content list of Personenbelasting_2026.Kind
+  output schendingen content list of money
+
+scope EigenschapKindVerlaagtBelasting:
+  definition netto of inkomen, kinderen equals
+    (let b equals output of Personenbelasting_2026.Personenbelasting with {
+       -- belastbaar_inkomen: inkomen
+       -- kinderen: kinderen } in
+     b.basisbelasting - b.belastingkrediet)
+  definition schendingen equals
+    list of x among rooster_gezinnen such that
+      netto of x, [k] > netto of x, []
+      or netto of x, [k; k] > netto of x, [k]
+      or netto of x, [k; k; k] > netto of x, [k; k]
+      or netto of x, [k; k; k; k; k] > netto of x, [k; k; k; k]
+      or netto of x, [k_handicap] > netto of x, [k]
+      or netto of x, [k_jong] > netto of x, [k]
+  assertion (schendingen = [])
+```
+
+### 10. Netto belasting en inkomen: waar de wet zelf daalt
+
+Deze eigenschap was eerst strenger: "de netto belasting daalt nooit als het
+inkomen stijgt". Die test faalde, en een aparte herberekening in Python gaf
+precies dezelfde inkomens. Het is dus geen fout in het model, maar een gevolg
+van de letterlijke tekst van art. 134 §3:
+
+- Wie minder verdient dan het basisbedrag plus de toeslag van art. 133
+  (11.550 + 1.980 = 13.530 euro), krijgt het krediet berekend op inkomen +
+  toeslagen voor kinderen; de rest van de belastingvrije som telt niet mee
+  (§3, vierde lid, 2°). Het barema van art. 134 rekent boven 11.750 euro 30 %
+  of meer, de schijven van art. 130 tot 16.720 euro maar 25 %. Daardoor
+  stijgt het krediet sneller dan de belasting, en daalt de netto belasting
+  als het inkomen stijgt. Bij één kind gaat het om 5 cent per extra euro
+  tussen 9.600 en 9.970 euro; met de bijkomende toeslag van art. 133 tot
+  10 cent per euro. Het aparte barema verdwijnt vanaf aanslagjaar 2030.
+- Bij 4.200 euro netto-beroepsinkomsten valt in één keer de bijkomende
+  toeslag van art. 133 in (1.290 euro belastingvrije som, dus 322,50 euro).
+
+De eigenschap legt nu vast wat wel geldt:
+
+- vanaf 13.530 euro daalt de netto belasting nooit als het inkomen stijgt;
+- daaronder daalt ze nooit met meer dan 25 % van de inkomensstijging (het
+  hoogste barematarief, 50 %, min het laagste schijftarief, 25 %), behalve
+  bij de drempel van 4.200 euro;
+- op de grenzen springt ze niet: één cent meer inkomen geeft hoogstens één
+  cent meer belasting.
+
+Het voorbehoud: dit volgt uit de wettekst zoals het model ze leest. Of de
+FOD Financiën in Tax-Calc net zo rekent, is niet nagekeken.
+
+```catala
+#[test]
+declaration scope EigenschapNettoStijgend:
+  internal netto content money depends on inkomen content money, g content Gezin
+  output dalend content list of money
+  output sprongen content list of money
+
+scope EigenschapNettoStijgend:
+  definition netto of inkomen, g equals
+    (let b equals output of Personenbelasting_2026.Personenbelasting with {
+       -- belastbaar_inkomen: inkomen
+       -- kinderen: g.kinderen
+       -- gezin_enkel_met_verwanten: g.enkel_verwanten
+       -- netto_beroepsinkomsten:
+            if g.beroepsinkomsten_gelijk_aan_inkomen then inkomen else $0
+       -- leeflonen: g.leeflonen } in
+     b.basisbelasting - b.belastingkrediet)
+  definition dalend equals
+    list of x among rooster_gezinnen such that
+      exists g among gezinnen such that
+        (x >= $13,530 and netto of (x + stap), g < netto of x, g)
+        or (netto of (x + stap), g < netto of x, g - stap * 25%
+            and not (g.beroepsinkomsten_gelijk_aan_inkomen
+                     and x < $4,200 and x + stap >= $4,200))
+  definition sprongen equals
+    list of x among grenzen_gezinnen such that
+      exists g among gezinnen such that
+        netto of (x + $0.01), g - netto of x, g > $0.01
+        or netto of x, g - netto of (x - $0.01), g > $0.01
+  assertion (dalend = [])
+  assertion (sprongen = [])
+```
