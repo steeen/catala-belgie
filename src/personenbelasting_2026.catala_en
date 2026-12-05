@@ -23,6 +23,15 @@ Financiën), geraadpleegd op 4 en 5 december 2026, en de wet van 15 juli 2026
 tot hervorming van de personenbelasting (BS 29 juli 2026).
 
 ```catala-metadata
+## Interpretatiekeuzes; uitleg bij het minimale krediet en bij art. 88.
+declaration enumeration LezingMinimaalKrediet:
+  -- MinimumOpHeleKrediet
+  -- MinimumOpKredietKinderen
+
+declaration enumeration LezingMaximumArt88:
+  -- MaximumOpToegerekendDeel
+  -- MaximumOpSom
+
 declaration structure Kind:
   data gehandicapt content boolean
   data jonger_dan_drie_zonder_kinderopvang content boolean
@@ -33,6 +42,7 @@ declaration scope Personenbelasting:
   context gezin_enkel_met_verwanten content boolean
   context netto_beroepsinkomsten content money
   context leeflonen content money
+  context lezing_minimaal_krediet content LezingMinimaalKrediet
   output aantal_kinderen_gewogen content integer
   output toeslag_kinderen content money
   output toeslag_alleenstaande_ouder content money
@@ -71,6 +81,7 @@ scope Personenbelasting:
   definition gezin_enkel_met_verwanten equals false
   definition netto_beroepsinkomsten equals $0
   definition leeflonen equals $0
+  definition lezing_minimaal_krediet equals MinimumOpHeleKrediet
 ```
 
 ## Artikel 130 WIB 92 – belastingschijven
@@ -365,14 +376,23 @@ scope Personenbelasting:
     (let krediet_kinderen equals
        if deel_kinderen > maximum_krediet_kinderen then maximum_krediet_kinderen
        else deel_kinderen in
-     let gewoon equals krediet_kinderen + deel_bijkomende_toeslag in
-     if gewoon < minimaal_krediet then minimaal_krediet else gewoon)
+     match lezing_minimaal_krediet with pattern
+     -- MinimumOpHeleKrediet:
+          (let gewoon equals krediet_kinderen + deel_bijkomende_toeslag in
+           if gewoon < minimaal_krediet then minimaal_krediet else gewoon)
+     -- MinimumOpKredietKinderen:
+          (if krediet_kinderen < minimaal_krediet then minimaal_krediet
+           else krediet_kinderen) + deel_bijkomende_toeslag)
 ```
 
 Over het minimale krediet: de wet zegt dat "het bedrag van het
 belastingkrediet voor kinderen ten laste" wordt verhoogd tot 425 euro per
 kind. Het model vergelijkt dat minimum met het hele krediet, inclusief het
-deel voor de bijkomende toeslag. Dat is een interpretatiekeuze; in de
+deel voor de bijkomende toeslag (`MinimumOpHeleKrediet`, de standaard).
+De andere lezing, `MinimumOpKredietKinderen`, past het minimum alleen toe op
+het krediet voor kinderen en telt het deel voor de bijkomende toeslag er
+daarna bij. Kies ze met `-- lezing_minimaal_krediet: ...` bij het aanroepen.
+Het blijft een interpretatiekeuze; in de
 gevallen met leeflonen is die bijkomende toeslag meestal nul, omdat leeflonen
 niet meetellen voor de netto-beroepsinkomsten van 4.200 euro.
 
@@ -427,6 +447,7 @@ declaration scope GemeenschappelijkeAanslag:
   input echtgenoot1 content Echtgenoot
   input echtgenoot2 content Echtgenoot
   context kinderen content list of Kind
+  context lezing_art_88 content LezingMaximumArt88
   output maximum_huwelijksquotient content money
   output toegerekend_aan_echtgenoot1 content money
   output toegerekend_aan_echtgenoot2 content money
@@ -442,6 +463,7 @@ Zonder opgave zijn er geen kinderen ten laste.
 ```catala
 scope GemeenschappelijkeAanslag:
   definition kinderen equals []
+  definition lezing_art_88 equals MaximumOpToegerekendDeel
   assertion echtgenoot1.beroepsinkomsten >= $0
   assertion echtgenoot2.beroepsinkomsten >= $0
   assertion echtgenoot1.andere_inkomsten >= $0
@@ -471,17 +493,24 @@ aanslagjaar 66 jaar zijn, anders 11.780 euro.
 **Interpretatiekeuze.** Art. 87 begrenst duidelijk het toegerekende deel.
 De tekst van art. 88 zegt dat "de som van zijn eigen beroepsinkomsten en het
 toegerekend deel 30 % van dat totale bedrag bereikt, doch niet hoger is dan
-11.780 euro". Letterlijk gelezen slaat het maximum op die som. Het model
-volgt de lezing van de praktijk: het maximum begrenst het toegerekende deel,
-zoals in art. 87. Dat staat op één plaats (`toegerekend`) en is eenvoudig te
-wijzigen.
+11.780 euro". Letterlijk gelezen slaat het maximum op die som. Standaard
+volgt het model wat volgens mij de lezing van de praktijk is
+(`MaximumOpToegerekendDeel`): het maximum begrenst het toegerekende deel,
+zoals in art. 87. Dat is niet in een officiële bron bevestigd. De letterlijke
+lezing (`MaximumOpSom`) kies je met `-- lezing_art_88: MaximumOpSom`. Voor
+art. 87 (de andere echtgenoot verdient niets) geven beide lezingen hetzelfde.
 
 ```catala
 declaration toegerekend content money
-  depends on eigen content money, andere content money, grens content money
+  depends on lezing content LezingMaximumArt88,
+             eigen content money, andere content money, grens content money
   equals
     (let doel equals (eigen + andere) * 30% in
-     if eigen < doel then kleinste of (doel - eigen), grens else $0)
+     if eigen < doel then
+       (match lezing with pattern
+        -- MaximumOpToegerekendDeel: kleinste of (doel - eigen), grens
+        -- MaximumOpSom: kleinste of (doel - eigen), (positief of (grens - eigen)))
+     else $0)
 
 scope GemeenschappelijkeAanslag:
   definition maximum_huwelijksquotient equals
@@ -490,11 +519,11 @@ scope GemeenschappelijkeAanslag:
     then $12,790 else $11,780
 
   definition toegerekend_aan_echtgenoot1 equals
-    toegerekend of echtgenoot1.beroepsinkomsten,
+    toegerekend of lezing_art_88, echtgenoot1.beroepsinkomsten,
       echtgenoot2.beroepsinkomsten, maximum_huwelijksquotient
 
   definition toegerekend_aan_echtgenoot2 equals
-    toegerekend of echtgenoot2.beroepsinkomsten,
+    toegerekend of lezing_art_88, echtgenoot2.beroepsinkomsten,
       echtgenoot1.beroepsinkomsten, maximum_huwelijksquotient
 ```
 

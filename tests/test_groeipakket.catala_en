@@ -389,3 +389,55 @@ scope TestParticipatietoeslag:
   assertion (zonder_sociale_toeslag = $0)
   assertion (gelijk_verdeeld = $17.50)
 ```
+
+## Interpretatiekeuze: hoort de bovengrens bij "tussen ... liggen"?
+
+Standaard wel (`BovengrensInbegrepen`). Met de andere lezing krijgt een gezin
+met precies 37.213,79 euro (twee kinderen) of precies 60.000 euro (drie
+kinderen) geen sociale toeslag meer, alleen het basisbedrag van 160 euro. De
+keuze werkt ook door als de hele gezinsberekening wordt aangeroepen: twee
+kinderen geven dan 2 × 160 = 320 euro in plaats van 2 × 192,33 = 384,66.
+
+```catala
+#[test]
+declaration scope TestLezingBovengrens:
+  internal bedrag content money
+    depends on lezing content GP.LezingBovengrens,
+               aantal content integer, inkomen content money
+  internal gezin content money depends on lezing content GP.LezingBovengrens
+  output klein_inbegrepen content money
+  output klein_uitgesloten content money
+  output groot_inbegrepen content money
+  output groot_uitgesloten content money
+
+scope TestLezingBovengrens:
+  definition bedrag of lezing, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: |2026-06-15|
+       -- kind: kind of |2025-03-10|
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+       -- lezing_bovengrens: lezing
+     }).maandbedrag
+  definition gezin of lezing equals
+    (output of GP.GezinsbijslagGezin with {
+       -- datum: |2026-06-15|
+       -- kinderen: [kind of |2025-03-10|; kind of |2024-01-20|]
+       -- gezinsinkomen: $37,213.79
+       -- lezing_bovengrens: lezing
+     }).totaal
+  definition klein_inbegrepen equals
+    bedrag of GP.LezingBovengrens.BovengrensInbegrepen, 2, $37,213.79
+  definition klein_uitgesloten equals
+    bedrag of GP.LezingBovengrens.BovengrensUitgesloten, 2, $37,213.79
+  definition groot_inbegrepen equals
+    bedrag of GP.LezingBovengrens.BovengrensInbegrepen, 3, $60,000
+  definition groot_uitgesloten equals
+    bedrag of GP.LezingBovengrens.BovengrensUitgesloten, 3, $60,000
+  assertion (klein_inbegrepen = $192.33)
+  assertion (klein_uitgesloten = $160)
+  assertion (groot_inbegrepen = $233.86)
+  assertion (groot_uitgesloten = $160)
+  assertion ((gezin of GP.LezingBovengrens.BovengrensInbegrepen) = $384.66)
+  assertion ((gezin of GP.LezingBovengrens.BovengrensUitgesloten) = $320)
+```

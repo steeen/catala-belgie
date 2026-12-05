@@ -36,6 +36,11 @@ bekendmaking; alleen het Belgisch Staatsblad heeft officiële waarde.
 ## Gegevens over het gezin en de kinderen
 
 ```catala-metadata
+## Interpretatiekeuze bij art. 18 (sociale toeslag), zie titel 5.
+declaration enumeration LezingBovengrens:
+  -- BovengrensInbegrepen
+  -- BovengrensUitgesloten
+
 declaration enumeration Wezenstatuut:
   -- GeenWees
   -- EenOuderOverledenOfAfwezig
@@ -249,6 +254,7 @@ declaration scope GezinsbijslagKind:
   input kind content Kind
   input aantal_rechtgevende_kinderen content integer
   input gezinsinkomen content money
+  context lezing_bovengrens content LezingBovengrens
   bedragen scope Bedragen
   output rechtgevend content boolean
   output basisbedrag content money
@@ -393,9 +399,11 @@ kinderen, waarvan de gezinsinkomsten op jaarbasis tussen 31.897,53 euro en
 60.000 euro liggen."
 
 **Interpretatiekeuze:** "tussen ... liggen" zegt niet of de bovengrens erbij
-hoort. De ondergrens hoort bij 1° en 2° ("niet meer dan"). Het model neemt
-de bovengrens mee: een gezin met precies 37.213,79 euro krijgt nog 32,33
-euro. Welke inkomsten meetellen, bepaalt de Vlaamse Regering; het model
+hoort. De ondergrens hoort bij 1° en 2° ("niet meer dan"). Standaard neemt
+het model de bovengrens mee (`BovengrensInbegrepen`): een gezin met precies
+37.213,79 euro krijgt nog 32,33 euro. Wie de andere lezing wil, geeft bij
+het aanroepen `-- lezing_bovengrens: BovengrensUitgesloten` mee; de rest van
+het model blijft dan ongewijzigd. Welke inkomsten meetellen, bepaalt de Vlaamse Regering; het model
 krijgt het gezinsinkomen als invoer.
 
 ```catala
@@ -408,19 +416,31 @@ scope Bedragen:
   definition inkomensgrens_klein_gezin_midden equals $37,213.79
   definition inkomensgrens_groot_gezin_midden equals $60,000
 
+declaration onder_bovengrens content boolean
+  depends on lezing content LezingBovengrens,
+             inkomen content money, bovengrens content money
+  equals
+    match lezing with pattern
+    -- BovengrensInbegrepen: inkomen <= bovengrens
+    -- BovengrensUitgesloten: inkomen < bovengrens
+
 scope GezinsbijslagKind:
+  definition lezing_bovengrens equals BovengrensInbegrepen
+
   definition sociale_toeslag_volledig equals
     if not rechtgevend then $0
     else if aantal_rechtgevende_kinderen <= 2 then
       (if gezinsinkomen <= bedragen.inkomensgrens_laag
        then bedragen.sociale_toeslag_klein_gezin_laag
-       else if gezinsinkomen <= bedragen.inkomensgrens_klein_gezin_midden
+       else if (onder_bovengrens of lezing_bovengrens, gezinsinkomen,
+                  bedragen.inkomensgrens_klein_gezin_midden)
        then bedragen.sociale_toeslag_klein_gezin_midden
        else $0)
     else
       (if gezinsinkomen <= bedragen.inkomensgrens_laag
        then bedragen.sociale_toeslag_groot_gezin_laag
-       else if gezinsinkomen <= bedragen.inkomensgrens_groot_gezin_midden
+       else if (onder_bovengrens of lezing_bovengrens, gezinsinkomen,
+                  bedragen.inkomensgrens_groot_gezin_midden)
        then bedragen.sociale_toeslag_groot_gezin_midden
        else $0)
 
@@ -495,6 +515,7 @@ declaration scope GezinsbijslagGezin:
   input datum content date
   input kinderen content list of Kind
   input gezinsinkomen content money
+  context lezing_bovengrens content LezingBovengrens
   output aantal_rechtgevende_kinderen content integer
   output bedragen_per_kind content list of money
   output totaal content money
@@ -502,6 +523,8 @@ declaration scope GezinsbijslagGezin:
 
 ```catala
 scope GezinsbijslagGezin:
+  definition lezing_bovengrens equals BovengrensInbegrepen
+
   definition aantal_rechtgevende_kinderen equals
     number of (list of k among kinderen such that kind_is_rechtgevend of k, datum)
 
@@ -514,6 +537,7 @@ scope GezinsbijslagGezin:
               if aantal_rechtgevende_kinderen = 0 then 1
               else aantal_rechtgevende_kinderen
          -- gezinsinkomen: gezinsinkomen
+         -- lezing_bovengrens: lezing_bovengrens
        }).maandbedrag
 
   definition totaal equals Money.sum of bedragen_per_kind

@@ -332,3 +332,45 @@ scope TestNumb3rsTweeKinderen:
   assertion (met_kinderen.belasting_op_belastingvrije_som = $4,416.50)
   assertion (met_kinderen.basisbelasting = $9,600)
 ```
+
+## Interpretatiekeuze: geldt het minimum van 425 euro voor het hele krediet?
+
+Alleenstaande ouder met één kind, belastbaar inkomen 16.000 euro, gezin
+alleen met verwanten, netto-beroepsinkomsten 4.200 euro en 7.800 euro
+leeflonen. Belastingvrije som: 11.550 + 1.980 + 2.130 + 1.290 = 16.950 euro.
+Belasting daarop 4.520,50, op het inkomen 4.000: 520,50 euro is niet
+verrekenbaar. Daarvan gaat 4.520,50 − 4.110,50 = 410 naar de bijkomende
+toeslag en 110,50 naar de kinderen.
+
+- Standaard (`MinimumOpHeleKrediet`): 110,50 + 410 = 520,50 euro is al meer
+  dan 425, dus het krediet blijft 520,50 euro.
+- Andere lezing (`MinimumOpKredietKinderen`): het krediet voor kinderen gaat
+  van 110,50 naar 425 euro, plus 410: 835 euro.
+
+```catala
+#[test]
+declaration scope TestLezingMinimaalKrediet:
+  internal krediet content money
+    depends on lezing content Personenbelasting_2026.LezingMinimaalKrediet
+  output standaard content money
+  output andere content money
+
+scope TestLezingMinimaalKrediet:
+  definition krediet of lezing equals
+    (output of Personenbelasting_2026.Personenbelasting with {
+       -- belastbaar_inkomen: $16,000
+       -- kinderen: [Personenbelasting_2026.Kind {
+            -- gehandicapt: false
+            -- jonger_dan_drie_zonder_kinderopvang: false }]
+       -- gezin_enkel_met_verwanten: true
+       -- netto_beroepsinkomsten: $4,200
+       -- leeflonen: $7,800
+       -- lezing_minimaal_krediet: lezing
+     }).belastingkrediet
+  definition standaard equals
+    krediet of Personenbelasting_2026.LezingMinimaalKrediet.MinimumOpHeleKrediet
+  definition andere equals
+    krediet of Personenbelasting_2026.LezingMinimaalKrediet.MinimumOpKredietKinderen
+  assertion (standaard = $520.50)
+  assertion (andere = $835)
+```

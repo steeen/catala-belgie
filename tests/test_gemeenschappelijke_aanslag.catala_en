@@ -356,3 +356,42 @@ scope TestGelijkeUitkomst:
   assertion not r.zonder_huwelijksquotient.toeslagen_bij_echtgenoot1
   assertion (r.totale_belasting = $8,856.50)
 ```
+
+## 13. Interpretatiekeuze bij art. 88: maximum op het deel of op de som
+
+Beroepsinkomsten 60.000 en 2.000 euro. 30 % van 62.000 is 18.600, dus
+echtgenoot 2 komt 16.600 euro tekort.
+
+- Standaard (`MaximumOpToegerekendDeel`): het toegerekende deel is hoogstens
+  11.780 euro.
+- Letterlijk (`MaximumOpSom`): eigen inkomen plus toegerekend deel is
+  hoogstens 11.780 euro, dus het deel is 9.780 euro.
+
+Verdient echtgenoot 2 niets (art. 87), dan geven beide lezingen 11.780 euro.
+
+```catala
+#[test]
+declaration scope TestLezingArt88:
+  internal deel content money
+    depends on lezing content P.LezingMaximumArt88, eigen content money
+  output deel_standaard content money
+  output deel_letterlijk content money
+  output art87_letterlijk content money
+
+scope TestLezingArt88:
+  definition deel of lezing, eigen equals
+    (output of P.GemeenschappelijkeAanslag with {
+       -- echtgenoot1: echtgenoot of $60,000
+       -- echtgenoot2: echtgenoot of eigen
+       -- lezing_art_88: lezing
+     }).toegerekend_aan_echtgenoot2
+  definition deel_standaard equals
+    deel of P.LezingMaximumArt88.MaximumOpToegerekendDeel, $2,000
+  definition deel_letterlijk equals
+    deel of P.LezingMaximumArt88.MaximumOpSom, $2,000
+  definition art87_letterlijk equals
+    deel of P.LezingMaximumArt88.MaximumOpSom, $0
+  assertion (deel_standaard = $11,780)
+  assertion (deel_letterlijk = $9,780)
+  assertion (art87_letterlijk = $11,780)
+```
