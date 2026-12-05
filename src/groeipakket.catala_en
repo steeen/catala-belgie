@@ -1,0 +1,617 @@
+> Module Groeipakket
+
+# Vlaams Groeipakket – proof of concept
+
+Gezinsbijslagen volgens het decreet van 27 april 2018 tot regeling van de
+toelagen in het kader van het gezinsbeleid (citeeropschrift: "het
+Groeipakketdecreet van 2018"), boek 1 en boek 2, deel 1. Dit model is de
+Vlaamse tegenhanger van `allocations_familiales` in
+[CatalaLang/catala-examples](https://github.com/CatalaLang/catala-examples).
+
+**Bron:** de geconsolideerde tekst in de Vlaamse Codex (document 1029581),
+laatst bijgewerkt op 4 december 2026. De Vlaamse Codex is geen officiële
+bekendmaking; alleen het Belgisch Staatsblad heeft officiële waarde.
+
+**Afbakening (bewust klein gehouden):**
+
+- alleen kinderen die na 31 december 2018 geboren zijn. Voor oudere kinderen
+  geldt het overgangsregime van boek 5 (art. 13 en art. 210 en volgende);
+- alleen de versie van het decreet die op 4 december 2026 geldt, voor
+  maanden vanaf januari 2026;
+- wel in het model: wie rechtgevend is naar leeftijd (art. 8, § 2), het
+  startbedrag (art. 9 en 11), het basisbedrag (art. 13), de zorgtoeslagen
+  (art. 14 tot 17), de sociale toeslag (art. 18) en de universele
+  participatietoeslagen (art. 19 tot 22/1);
+- niet in het model: de voorwaarden van woonplaats en verblijf
+  (art. 8, § 1), het overgangsregime van art. 10, de samenloop met
+  buitenlandse bijslagen (art. 23), de selectieve participatietoeslagen,
+  de kinderopvangtoeslag en de ondersteuningstoeslag (deel 2 en 3), de
+  regels van de Vlaamse Regering over het gezinsinkomen, en de huisvesting
+  van meerderjarige kinderen (art. 18, zesde tot achtste lid);
+- **bedragen:** het model rekent met de bedragen zoals ze in de tekst van
+  het decreet staan. Art. 4 koppelt die bedragen aan een index die elk jaar
+  op 1 september wordt toegepast. De geïndexeerde bedragen die Opgroeien
+  publiceert, zitten nog niet in het model (zie de scope `Bedragen`).
+
+## Gegevens over het gezin en de kinderen
+
+```catala-metadata
+declaration enumeration Wezenstatuut:
+  -- GeenWees
+  -- EenOuderOverledenOfAfwezig
+  -- GeenOuderMeer
+
+declaration enumeration Ondersteuningsbehoefte:
+  -- GeenOndersteuningsbehoefte
+  -- Niveau1
+  -- Niveau2
+  -- Niveau3
+  -- Niveau4
+  -- Niveau5
+  -- Niveau6
+  -- Niveau7
+
+declaration enumeration Huisvesting:
+  -- VolledigInDitGezin
+  -- GelijkmatigVerdeeld
+  -- NietBepaaldDoorRechtbank
+
+declaration structure Kind:
+  data geboortedatum content date
+  data wezenstatuut content Wezenstatuut
+  data ondersteuningsbehoefte content Ondersteuningsbehoefte
+  data geplaatst_in_pleeggezin content boolean
+  data leerling_student_of_schoolverlater content boolean
+  data huisvesting content Huisvesting
+
+declaration enumeration Gebeurtenis:
+  -- Geboorte
+  -- LevenloosKind
+  -- Adoptie
+```
+
+Toelichting bij de invoer:
+
+- `wezenstatuut`: `EenOuderOverledenOfAfwezig` dekt de gevallen van
+  art. 15, § 1; `GeenOuderMeer` de gevallen van art. 15, § 2.
+- `ondersteuningsbehoefte`: art. 16 noemt zeven bedragen "naargelang de
+  ernst van de ondersteuningsbehoefte". `Niveau1` is het laagste bedrag,
+  `Niveau7` het hoogste. Wie het niveau bepaalt, regelt de Vlaamse Regering.
+- `leerling_student_of_schoolverlater`: of het kind voldoet aan de
+  voorwaarden van de Vlaamse Regering om tot 25 jaar rechtgevend te blijven
+  (art. 8, § 2, 3°).
+- `huisvesting`: `VolledigInDitGezin` voor een kind dat in dit gezin woont,
+  of meer dan de helft van de tijd als de huisvesting ongelijk verdeeld is.
+  `GelijkmatigVerdeeld` als de rechtbank een gelijkmatig verdeelde
+  huisvesting heeft bepaald, bekrachtigd of vastgesteld.
+  `NietBepaaldDoorRechtbank` als de ouders apart wonen en de rechtbank de
+  huisvesting niet heeft bepaald.
+
+## Boek 1 – artikel 4: bedragen en indexering
+
+**Art. 4, § 1, eerste en tweede lid:** "De bedragen van de toelagen in het
+kader van het gezinsbeleid en, in voorkomend geval, de inkomensgrenzen,
+vermeld in de delen 1 en 3 van boek 2 en deel 2 van boek 5, worden gekoppeld
+aan de afgevlakte gezondheidsindex. Die bedragen zijn gekoppeld aan het
+spilindexcijfer 103,04 (basis 2013 = 100)."
+
+Volgens de volgende leden worden de bedragen van 2020 tot en met 2024 elk
+jaar op 1 september met 2 % verhoogd (met uitzonderingen) en vanaf 2025 elk
+jaar op 1 september aangepast aan de afgevlakte gezondheidsindex, met een
+minimum van 2 %.
+
+Alle bedragen staan daarom in één scope. Nu bevat die de bedragen uit de
+tekst van het decreet. Zodra de officiële geïndexeerde bedragen beschikbaar
+zijn, komen ze erbij als uitzonderingen per periode, zoals de Franse
+module `Bmaf` dat doet voor de base mensuelle des allocations familiales.
+
+```catala-metadata
+declaration scope Bedragen:
+  input datum content date
+  output startbedrag content money
+  output basisbedrag content money
+  output pleegzorgtoeslag content money
+  output zorgtoeslag content money
+    depends on niveau content Ondersteuningsbehoefte
+  output sociale_toeslag_klein_gezin_laag content money
+  output sociale_toeslag_klein_gezin_midden content money
+  output sociale_toeslag_groot_gezin_laag content money
+  output sociale_toeslag_groot_gezin_midden content money
+  output inkomensgrens_laag content money
+  output inkomensgrens_klein_gezin_midden content money
+  output inkomensgrens_groot_gezin_midden content money
+  output participatietoeslag_0_tot_4 content money
+  output participatietoeslag_4_tot_11 content money
+  output participatietoeslag_11_tot_17 content money
+  output participatietoeslag_17_tot_25 content money
+
+scope Bedragen:
+  assertion datum >= |2026-01-01|
+```
+
+**Art. 4, § 2:** "Als ingevolge de toepassing van paragraaf 1 de bedragen
+van de toelagen eindigen op een gedeelte van een cent, wordt het uit te
+betalen bedrag vastgesteld zonder rekening te houden met het gedeelte van
+een cent als dat minder dan 0,5 cent bedraagt. Als het gedeelte 0,5 cent of
+meer bedraagt, wordt het voor een cent gerekend. De afronding op een cent
+naar boven of naar beneden wordt gedaan op het totaal uit te betalen bedrag
+voor het rechtgevende kind, het rechthebbende kind of de rechthebbende
+leerling."
+
+Daarom telt het model de bedragen per kind eerst op als decimaal getal en
+rondt het pas het totaal af op een cent. Bij een gehalveerde toeslag kan een
+halve cent ontstaan. Catala rondt bij de omzetting naar `money` af naar de
+dichtstbijzijnde cent, en een halve cent naar boven. Voor positieve bedragen
+is dat dezelfde regel als in § 2.
+
+```catala
+declaration afronden_op_cent content money
+  depends on bedrag content decimal
+  equals money of bedrag
+```
+
+## Boek 2, deel 1 – titel 1: rechtgevend kind
+
+**Art. 8, § 2, eerste lid:** "Het kind, vermeld in paragraaf 1, eerste lid,
+geeft recht op gezinsbijslagen:
+
+1° tot en met de maand waarin het 18 jaar wordt;
+2° tot en met de maand waarin het 21 jaar wordt als het een specifieke
+ondersteuningsbehoefte heeft als vermeld in artikel 16;
+3° tot en met de maand waarin het kind 25 jaar wordt als het leerling,
+student, stagiair of schoolverlater is, overeenkomstig de door de Vlaamse
+Regering bepaalde voorwaarden en met behoud van de toepassing van punt 1° en
+2° ;"
+
+"Tot en met de maand waarin" vergelijkt maanden, geen dagen. Het model
+nummert daarom elke maand als jaar × 12 + maand. Zo is er geen afronding
+nodig voor een kind dat op 29 februari geboren is.
+
+De voorwaarden van art. 8, § 1 (woonplaats in het Nederlandse taalgebied,
+verblijfsrecht, verdwenen of ontvoerde kinderen) vallen buiten het model: het
+model gaat ervan uit dat het kind daaraan voldoet. Het kind moet ook al
+geboren zijn: een startbedrag kan vóór de geboorte worden betaald, maar de
+maandelijkse bijslagen niet.
+
+```catala-metadata
+declaration maandnummer content integer
+  depends on dag content date
+  equals Date.get_year of dag * 12 + Date.get_month of dag
+
+declaration heeft_ondersteuningsbehoefte content boolean
+  depends on kind content Kind
+  equals
+    match kind.ondersteuningsbehoefte with pattern
+    -- GeenOndersteuningsbehoefte: false
+    -- anything: true
+
+declaration kind_is_rechtgevend content boolean
+  depends on kind content Kind, datum content date
+  equals
+    (let leeftijdsgrens equals
+       if kind.leerling_student_of_schoolverlater then 25
+       else if heeft_ondersteuningsbehoefte of kind then 21
+       else 18
+     in
+     maandnummer of datum >= maandnummer of kind.geboortedatum
+     and maandnummer of datum
+         <= maandnummer of kind.geboortedatum + leeftijdsgrens * 12)
+```
+
+## Titel 2: startbedragen
+
+**Art. 9, § 1, eerste lid:** "De geboorte van een rechtgevend kind geeft
+recht op een startbedrag geboorte van 1100 euro."
+
+**Art. 9, § 2:** "Ook een kind voor wie een akte van aangifte van levenloos
+kind overeenkomstig artikel 58, § 1, en artikel 59 van het Burgerlijk
+Wetboek is opgesteld door de ambtenaar van de burgerlijke stand, geeft recht
+op het startbedrag geboorte."
+
+**Art. 11, § 1, eerste lid:** "De adoptie van een rechtgevend kind geeft
+recht op een startbedrag adoptie van 1100 euro."
+
+Art. 10 (kinderen geboren na 31 december 2018 voor wie al kraamgeld werd
+voorbetaald) en art. 11, § 2 (maar één startbedrag adoptie per kind) vallen
+buiten het model.
+
+```catala-metadata
+declaration scope Startbedrag:
+  input datum content date
+  input gebeurtenis content Gebeurtenis
+  bedragen scope Bedragen
+  output bedrag content money
+```
+
+```catala
+scope Bedragen:
+  definition startbedrag equals $1,100
+
+scope Startbedrag:
+  definition bedragen.datum equals datum
+  definition bedrag equals
+    match gebeurtenis with pattern
+    -- Geboorte: bedragen.startbedrag
+    -- LevenloosKind: bedragen.startbedrag
+    -- Adoptie: bedragen.startbedrag
+```
+
+## Titel 3 tot 5: de maandelijkse gezinsbijslag per kind
+
+De maandelijkse bijslag voor één kind is het basisbedrag met de zorgtoeslagen
+en de sociale toeslag. De scope rekent voor één kind en één maand. Het aantal
+rechtgevende kinderen in het gezin en het gezinsinkomen zijn nodig voor de
+sociale toeslag; de scope `GezinsbijslagGezin` verderop vult ze in.
+
+```catala-metadata
+declaration scope GezinsbijslagKind:
+  input datum content date
+  input kind content Kind
+  input aantal_rechtgevende_kinderen content integer
+  input gezinsinkomen content money
+  bedragen scope Bedragen
+  output rechtgevend content boolean
+  output basisbedrag content money
+  output wezentoeslag content money
+  output zorgtoeslag content money
+  output pleegzorgtoeslag content money
+  output recht_op_sociale_toeslag content boolean
+  output sociale_toeslag_volledig content money
+  output sociale_toeslag_gehalveerd content boolean
+  output maandbedrag content money
+
+scope GezinsbijslagKind:
+  definition bedragen.datum equals datum
+  definition rechtgevend equals kind_is_rechtgevend of kind, datum
+  assertion kind.geboortedatum >= |2019-01-01|
+  assertion aantal_rechtgevende_kinderen >= 1
+  assertion gezinsinkomen >= $0
+```
+
+### Titel 3: basisbedrag
+
+**Art. 13:** "Het rechtgevende kind, met uitzondering van het kind, vermeld
+in artikel 210, § 1, of in titel 2 van deel 2 van boek 5, geeft recht op een
+maandelijks basisbedrag van 160 euro."
+
+De uitzondering voor de kinderen van art. 210, § 1 (kinderen in het
+overgangsregime) is in dit model een assertie: het kind moet na 31 december
+2018 geboren zijn.
+
+```catala
+scope Bedragen:
+  definition basisbedrag equals $160
+
+scope GezinsbijslagKind:
+  definition basisbedrag equals
+    if rechtgevend then bedragen.basisbedrag else $0
+```
+
+### Titel 4, hoofdstuk 1: wezentoeslag
+
+**Art. 14:** "Het basisbedrag, vermeld in artikel 13, wordt met een
+maandelijkse wezentoeslag verhoogd voor het rechtgevende kind van wie
+minstens een van de ouders is overleden of bij wie het vermoeden van
+afwezigheid van minstens één van de ouders is vastgesteld."
+
+**Art. 15, § 1, eerste lid:** "De wezentoeslag bedraagt 80 procent van het
+basisbedrag in een van de volgende gevallen: 1° een van de ouders van een
+rechtgevend kind is overleden; 2° de vrederechter heeft een vermoeden van
+afwezigheid als vermeld in artikel 112 van het Burgerlijk Wetboek, van een
+van de ouders van een rechtgevend kind vastgesteld."
+
+**Art. 15, § 2, eerste lid:** "De wezentoeslag bedraagt 100 procent van het
+basisbedrag in een van de volgende gevallen: 1° beide ouders van een
+rechtgevend kind zijn overleden; 2° de enige bekende ouder van het
+rechtgevende kind is overleden; 3° een van de ouders van een rechtgevend
+kind is overleden en de vrederechter heeft een vermoeden van afwezigheid
+[...] van de andere ouder vastgesteld; 4° de vrederechter heeft een
+vermoeden van afwezigheid [...] van beide ouders of van de enige gekende
+ouder van een rechtgevend kind vastgesteld."
+
+```catala
+scope GezinsbijslagKind:
+  definition wezentoeslag equals
+    match kind.wezenstatuut with pattern
+    -- GeenWees: $0
+    -- EenOuderOverledenOfAfwezig: basisbedrag * 80%
+    -- GeenOuderMeer: basisbedrag * 100%
+```
+
+### Titel 4, hoofdstuk 2: zorgtoeslag voor kinderen met een specifieke ondersteuningsbehoefte
+
+**Art. 16, § 1, eerste en tweede lid:** "Het basisbedrag, vermeld in artikel
+13, wordt voor het rechtgevende kind verhoogd met een maandelijkse
+zorgtoeslag voor kinderen met een specifieke ondersteuningsbehoefte [...].
+Naargelang de ernst van de ondersteuningsbehoefte bedraagt de toeslag,
+vermeld in het eerste lid, 80,75 euro, 107,55 euro, 250,97 euro, 414,28
+euro, 471,07 euro, 504,71 euro of 538,36 euro."
+
+De weigering van behandeling (art. 16, § 1, vierde lid) valt buiten het
+model.
+
+```catala
+scope Bedragen:
+  definition zorgtoeslag of niveau equals
+    match niveau with pattern
+    -- GeenOndersteuningsbehoefte: $0
+    -- Niveau1: $80.75
+    -- Niveau2: $107.55
+    -- Niveau3: $250.97
+    -- Niveau4: $414.28
+    -- Niveau5: $471.07
+    -- Niveau6: $504.71
+    -- Niveau7: $538.36
+
+scope GezinsbijslagKind:
+  definition zorgtoeslag equals
+    if rechtgevend then bedragen.zorgtoeslag of kind.ondersteuningsbehoefte
+    else $0
+```
+
+### Titel 4, hoofdstuk 3: pleegzorgtoeslag
+
+**Art. 17, eerste en tweede lid:** "Het basisbedrag, vermeld in artikel 13,
+wordt voor het rechtgevende kind verhoogd met een maandelijkse
+pleegzorgtoeslag als het geplaatst is door bemiddeling of ten laste van een
+openbare overheid in een pleeggezin, met uitzondering van de ondersteunende
+pleegzorg [...]. De toeslag, vermeld in het eerste lid, bedraagt 61,79
+euro."
+
+`geplaatst_in_pleeggezin` staat dus niet voor ondersteunende pleegzorg.
+
+```catala
+scope Bedragen:
+  definition pleegzorgtoeslag equals $61.79
+
+scope GezinsbijslagKind:
+  definition pleegzorgtoeslag equals
+    if rechtgevend and kind.geplaatst_in_pleeggezin
+    then bedragen.pleegzorgtoeslag
+    else $0
+```
+
+### Titel 5: sociale toeslag
+
+**Art. 18, eerste en tweede lid:** "Het basisbedrag, vermeld in artikel 13,
+wordt voor het rechtgevende kind verhoogd met een maandelijkse sociale
+toeslag als de inkomsten van het gezin van de begunstigden bepaalde grenzen
+niet overschrijden. Het bedrag van de toeslag, vermeld in het eerste lid,
+bedraagt:
+
+1° 63,86 euro per kind voor gezinnen tot en met twee rechtgevende kinderen,
+waarvan de gezinsinkomsten op jaarbasis niet meer dan 31.897,53 euro
+bedragen;
+1/1° 32,33 euro per kind voor gezinnen tot en met twee rechtgevende
+kinderen, waarvan de gezinsinkomsten op jaarbasis tussen 31.897,53 euro en
+37.213,79 euro liggen;
+2° 93,86 euro per kind voor gezinnen met meer dan twee rechtgevende
+kinderen, waarvan de gezinsinkomsten op jaarbasis niet meer dan 31.897,53
+euro bedragen;
+3° 73,86 euro per kind voor gezinnen met meer dan twee rechtgevende
+kinderen, waarvan de gezinsinkomsten op jaarbasis tussen 31.897,53 euro en
+60.000 euro liggen."
+
+**Interpretatiekeuze:** "tussen ... liggen" zegt niet of de bovengrens erbij
+hoort. De ondergrens hoort bij 1° en 2° ("niet meer dan"). Het model neemt
+de bovengrens mee: een gezin met precies 37.213,79 euro krijgt nog 32,33
+euro. Welke inkomsten meetellen, bepaalt de Vlaamse Regering; het model
+krijgt het gezinsinkomen als invoer.
+
+```catala
+scope Bedragen:
+  definition sociale_toeslag_klein_gezin_laag equals $63.86
+  definition sociale_toeslag_klein_gezin_midden equals $32.33
+  definition sociale_toeslag_groot_gezin_laag equals $93.86
+  definition sociale_toeslag_groot_gezin_midden equals $73.86
+  definition inkomensgrens_laag equals $31,897.53
+  definition inkomensgrens_klein_gezin_midden equals $37,213.79
+  definition inkomensgrens_groot_gezin_midden equals $60,000
+
+scope GezinsbijslagKind:
+  definition sociale_toeslag_volledig equals
+    if not rechtgevend then $0
+    else if aantal_rechtgevende_kinderen <= 2 then
+      (if gezinsinkomen <= bedragen.inkomensgrens_laag
+       then bedragen.sociale_toeslag_klein_gezin_laag
+       else if gezinsinkomen <= bedragen.inkomensgrens_klein_gezin_midden
+       then bedragen.sociale_toeslag_klein_gezin_midden
+       else $0)
+    else
+      (if gezinsinkomen <= bedragen.inkomensgrens_laag
+       then bedragen.sociale_toeslag_groot_gezin_laag
+       else if gezinsinkomen <= bedragen.inkomensgrens_groot_gezin_midden
+       then bedragen.sociale_toeslag_groot_gezin_midden
+       else $0)
+
+  definition recht_op_sociale_toeslag equals
+    sociale_toeslag_volledig > $0
+```
+
+**Art. 18, derde tot vijfde lid:** "Als ten gevolge van een gelijkmatig
+verdeelde huisvesting de huisvesting van het rechtgevende kind gelijk is
+verdeeld tussen de ouders of de pleegouders, wordt het bedrag van de toeslag
+gehalveerd toegekend in elk rechtgevend gezin. Als de huisvesting van het
+rechtgevende kind niet gelijk is verdeeld tussen beide ouders of beide
+pleegouders wordt het kind voor de toepassing van het tweede lid alleen
+meegeteld in het gezin waar het kind meer dan de helft van de tijd verblijft.
+Als de al dan niet gelijkmatig verdeelde huisvesting van het rechtgevende
+kind niet is bepaald, bekrachtigd of vastgesteld door de bevoegde rechtbank,
+wordt ervan uitgegaan dat de huisvesting van het rechtgevende kind gelijk is
+verdeeld tussen de ouders of de pleegouders."
+
+**Art. 18, negende lid:** "Als het rechtgevende kind is geplaatst door
+bemiddeling of ten laste van een openbare overheid in een pleeggezin, wordt
+het kind voor de berekening van de toeslag en de gezinsgrootte, vermeld in
+het tweede lid, in het pleeggezin volledig meegeteld."
+
+Het negende lid is een uitzondering op de halvering. De materiële
+ondersteuning van art. 68, § 2/1 (tiende lid) valt buiten het model.
+
+```catala
+scope GezinsbijslagKind:
+  label halvering
+  definition sociale_toeslag_gehalveerd equals
+    match kind.huisvesting with pattern
+    -- VolledigInDitGezin: false
+    -- GelijkmatigVerdeeld: true
+    -- NietBepaaldDoorRechtbank: true
+
+  exception halvering
+  definition sociale_toeslag_gehalveerd
+    under condition kind.geplaatst_in_pleeggezin
+    consequence equals false
+```
+
+### Het bedrag per kind
+
+De toeslagen worden opgeteld bij het basisbedrag. Volgens art. 4, § 2 wordt
+pas het totaal per kind afgerond op een cent.
+
+```catala
+scope GezinsbijslagKind:
+  definition maandbedrag equals
+    afronden_op_cent of (
+      decimal of basisbedrag
+      + decimal of wezentoeslag
+      + decimal of zorgtoeslag
+      + decimal of pleegzorgtoeslag
+      + (if sociale_toeslag_gehalveerd
+         then decimal of sociale_toeslag_volledig / 2.0
+         else decimal of sociale_toeslag_volledig))
+```
+
+## Het gezin
+
+De sociale toeslag hangt af van het aantal rechtgevende kinderen in het
+gezin. Volgens art. 18, vierde lid telt een kind met ongelijk verdeelde
+huisvesting alleen mee in het gezin waar het meer dan de helft van de tijd
+verblijft. De lijst `kinderen` bevat daarom de kinderen die in dit gezin
+meetellen. Een kind met gelijkmatig verdeelde huisvesting staat in de lijst
+van beide gezinnen.
+
+```catala-metadata
+declaration scope GezinsbijslagGezin:
+  input datum content date
+  input kinderen content list of Kind
+  input gezinsinkomen content money
+  output aantal_rechtgevende_kinderen content integer
+  output bedragen_per_kind content list of money
+  output totaal content money
+```
+
+```catala
+scope GezinsbijslagGezin:
+  definition aantal_rechtgevende_kinderen equals
+    number of (list of k among kinderen such that kind_is_rechtgevend of k, datum)
+
+  definition bedragen_per_kind equals
+    map each k among kinderen to
+      (output of GezinsbijslagKind with {
+         -- datum: datum
+         -- kind: k
+         -- aantal_rechtgevende_kinderen:
+              if aantal_rechtgevende_kinderen = 0 then 1
+              else aantal_rechtgevende_kinderen
+         -- gezinsinkomen: gezinsinkomen
+       }).maandbedrag
+
+  definition totaal equals Money.sum of bedragen_per_kind
+```
+
+Als geen enkel kind rechtgevend is, krijgt de scope per kind toch het aantal
+1 door, om aan de assertie te voldoen. Dat verandert niets: een kind dat niet
+rechtgevend is, krijgt geen bijslag.
+
+## Titel 6: universele participatietoeslagen
+
+**Art. 19, eerste lid:** "Het rechtgevende kind dat voor de maand juli van
+het jaar in kwestie recht geeft op de sociale toeslag, vermeld in artikel 18
+en 222, geeft vanaf de geboorte en zolang het minder dan vier jaar is op
+31 december van het kalenderjaar voor het kalenderjaar waarin de toeslag
+verschuldigd is, recht op een jaarlijkse universele participatietoeslag van
+20 euro."
+
+**Art. 20, eerste lid:** "[...] vanaf de leeftijd van vier jaar op
+31 december van het kalenderjaar voor het kalenderjaar waarin de toeslag
+verschuldigd is en zolang het minder dan elf jaar is op die datum, recht op
+een jaarlijkse universele participatietoeslag van 35 euro."
+
+**Art. 21, eerste lid:** "[...] vanaf de leeftijd van elf jaar [...] en
+zolang het minder dan zeventien jaar is op die datum, recht op een jaarlijkse
+universele participatietoeslag van 50 euro."
+
+**Art. 22, eerste lid:** "[...] vanaf de leeftijd van zeventien jaar [...]
+en zolang het minder dan vijfentwintig jaar is op die datum, recht op een
+jaarlijkse universele participatietoeslag van 60 euro."
+
+**Art. 22/1, eerste en tweede lid:** "Als door een gelijkmatig verdeelde
+huisvesting de huisvesting van het rechtgevende kind gelijk is verdeeld
+tussen de ouders of de pleegouders, wordt het bedrag van de universele
+participatietoeslag gehalveerd toegekend in elk rechtgevend gezin. Als de al
+dan niet gelijkmatig verdeelde huisvesting van het rechtgevende kind niet is
+bepaald of bekrachtigd door de bevoegde rechtbank, wordt ervan uitgegaan dat
+de huisvesting van het rechtgevende kind gelijk is verdeeld tussen de ouders
+of de pleegouders."
+
+Opmerkingen:
+
+- De opschriften van de hoofdstukken ("vijf- tot en met zeventienjarigen",
+  "achttien- tot en met vierentwintigjarigen") komen niet overeen met de
+  leeftijden in de artikels. Het model volgt de artikels.
+- Het kind moet in juli recht geven op de sociale toeslag. Of dat zo is,
+  volgt uit de scope `GezinsbijslagKind` voor de maand juli; hier is het
+  invoer. De sociale toeslag van art. 222 (overgangsregime) valt buiten het
+  model.
+- Art. 22/1 kent geen uitzondering voor pleegkinderen, anders dan art. 18,
+  negende lid. Het model halveert dus ook voor een pleegkind met
+  gelijkmatig verdeelde huisvesting.
+
+```catala
+scope Bedragen:
+  definition participatietoeslag_0_tot_4 equals $20
+  definition participatietoeslag_4_tot_11 equals $35
+  definition participatietoeslag_11_tot_17 equals $50
+  definition participatietoeslag_17_tot_25 equals $60
+```
+
+```catala-metadata
+declaration scope UniverseleParticipatietoeslag:
+  input jaar content integer
+  input kind content Kind
+  input recht_op_sociale_toeslag_in_juli content boolean
+  bedragen scope Bedragen
+  internal peildatum content date
+  output volledig_bedrag content money
+  output bedrag content money
+```
+
+```catala
+scope UniverseleParticipatietoeslag:
+  definition bedragen.datum equals Date.of_year_month_day of jaar, 1, 1
+  definition peildatum equals Date.of_year_month_day of (jaar - 1), 12, 31
+  assertion kind.geboortedatum >= |2019-01-01|
+
+  definition volledig_bedrag equals
+    if not recht_op_sociale_toeslag_in_juli then $0
+    else if not (Date.is_old_enough_rounding_down of
+                   kind.geboortedatum, 4 year, peildatum)
+    then bedragen.participatietoeslag_0_tot_4
+    else if not (Date.is_old_enough_rounding_down of
+                   kind.geboortedatum, 11 year, peildatum)
+    then bedragen.participatietoeslag_4_tot_11
+    else if not (Date.is_old_enough_rounding_down of
+                   kind.geboortedatum, 17 year, peildatum)
+    then bedragen.participatietoeslag_11_tot_17
+    else if not (Date.is_old_enough_rounding_down of
+                   kind.geboortedatum, 25 year, peildatum)
+    then bedragen.participatietoeslag_17_tot_25
+    else $0
+
+  definition bedrag equals
+    match kind.huisvesting with pattern
+    -- VolledigInDitGezin: volledig_bedrag
+    -- GelijkmatigVerdeeld: afronden_op_cent of (decimal of volledig_bedrag / 2.0)
+    -- NietBepaaldDoorRechtbank:
+         afronden_op_cent of (decimal of volledig_bedrag / 2.0)
+```

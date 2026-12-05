@@ -1,0 +1,391 @@
+> Using Groeipakket as GP
+
+# Tests voor het Groeipakket
+
+Alle verwachte bedragen zijn met de hand berekend uit de tekst van het
+decreet (niet-geïndexeerde bedragen). Ze controleren dus de logica van het
+model, niet de bedragen die Opgroeien vandaag uitbetaalt.
+
+Hulpfunctie: een kind zonder toeslagen, dat volledig in dit gezin woont.
+
+```catala
+declaration kind content GP.Kind
+  depends on geboren content date
+  equals GP.Kind {
+    -- geboortedatum: geboren
+    -- wezenstatuut: GP.Wezenstatuut.GeenWees
+    -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte
+    -- geplaatst_in_pleeggezin: false
+    -- leerling_student_of_schoolverlater: false
+    -- huisvesting: GP.Huisvesting.VolledigInDitGezin
+  }
+
+```
+
+## Basisbedrag en sociale toeslag (art. 13 en 18)
+
+- Eén kind, gezinsinkomen 50.000 euro: alleen het basisbedrag, 160 euro.
+- Eén kind, 30.000 euro: 160 + 63,86 = 223,86 euro (art. 18, 1°).
+- Eén kind, 35.000 euro: 160 + 32,33 = 192,33 euro (art. 18, 1/1°).
+- Drie kinderen, 30.000 euro: 160 + 93,86 = 253,86 euro per kind (2°).
+- Drie kinderen, 50.000 euro: 160 + 73,86 = 233,86 euro per kind (3°).
+
+```catala
+#[test]
+declaration scope TestBasisEnSocialeToeslag:
+  internal maandbedrag content money
+    depends on k content GP.Kind, datum content date,
+               aantal content integer, inkomen content money
+  output zonder_toeslag content money
+  output klein_laag content money
+  output klein_midden content money
+  output groot_laag content money
+  output groot_midden content money
+
+scope TestBasisEnSocialeToeslag:
+  definition maandbedrag of k, datum, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: datum
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition zonder_toeslag equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 1, $50,000
+  definition klein_laag equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 1, $30,000
+  definition klein_midden equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 1, $35,000
+  definition groot_laag equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 3, $30,000
+  definition groot_midden equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 3, $50,000
+  assertion (zonder_toeslag = $160)
+  assertion (klein_laag = $223.86)
+  assertion (klein_midden = $192.33)
+  assertion (groot_laag = $253.86)
+  assertion (groot_midden = $233.86)
+```
+
+## Inkomensgrenzen tot op de cent (art. 18)
+
+Bij precies 31.897,53 euro geldt nog het hoogste bedrag ("niet meer dan").
+Bij precies 37.213,79 euro geldt voor een klein gezin nog 32,33 euro: dat is
+de interpretatiekeuze uit het model. Eén cent meer en de toeslag vervalt. Bij
+een groot gezin vervalt de toeslag pas boven 60.000 euro.
+
+```catala
+#[test]
+declaration scope TestInkomensgrenzen:
+  internal maandbedrag content money
+    depends on k content GP.Kind, datum content date,
+               aantal content integer, inkomen content money
+  output op_grens_laag content money
+  output net_boven_grens_laag content money
+  output op_grens_midden content money
+  output net_boven_grens_midden content money
+  output groot_op_60000 content money
+  output groot_boven_60000 content money
+
+scope TestInkomensgrenzen:
+  definition maandbedrag of k, datum, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: datum
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition op_grens_laag equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 2, $31,897.53
+  definition net_boven_grens_laag equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 2, $31,897.54
+  definition op_grens_midden equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 2, $37,213.79
+  definition net_boven_grens_midden equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 2, $37,213.80
+  definition groot_op_60000 equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 4, $60,000
+  definition groot_boven_60000 equals
+    maandbedrag of (kind of |2025-03-10|), |2026-06-15|, 4, $60,000.01
+  assertion (op_grens_laag = $223.86)
+  assertion (net_boven_grens_laag = $192.33)
+  assertion (op_grens_midden = $192.33)
+  assertion (net_boven_grens_midden = $160)
+  assertion (groot_op_60000 = $233.86)
+  assertion (groot_boven_60000 = $160)
+```
+
+## Gelijkmatig verdeelde huisvesting en afronding (art. 18 en art. 4, § 2)
+
+Bij gelijkmatig verdeelde huisvesting wordt de sociale toeslag gehalveerd.
+Voor 32,33 euro geeft dat 16,165 euro. Volgens art. 4, § 2 wordt pas het
+totaal per kind afgerond: 160 + 16,165 = 176,165, afgerond 176,17 euro.
+
+Als de rechtbank de huisvesting niet heeft bepaald, geldt ze als gelijk
+verdeeld: ook dan wordt gehalveerd.
+
+Een pleegkind telt in het pleeggezin volledig mee (art. 18, negende lid):
+160 + 61,79 + 63,86 = 285,65 euro, zonder halvering.
+
+```catala
+#[test]
+declaration scope TestHuisvesting:
+  internal maandbedrag content money
+    depends on k content GP.Kind, datum content date,
+               aantal content integer, inkomen content money
+  output gelijk_verdeeld content money
+  output niet_bepaald content money
+  output pleegkind content money
+
+scope TestHuisvesting:
+  definition maandbedrag of k, datum, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: datum
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition gelijk_verdeeld equals
+    maandbedrag of
+      ((kind of |2025-03-10|) but replace {
+         -- huisvesting: GP.Huisvesting.GelijkmatigVerdeeld }),
+      |2026-06-15|, 1, $35,000
+  definition niet_bepaald equals
+    maandbedrag of
+      ((kind of |2025-03-10|) but replace {
+         -- huisvesting: GP.Huisvesting.NietBepaaldDoorRechtbank }),
+      |2026-06-15|, 1, $30,000
+  definition pleegkind equals
+    maandbedrag of
+      ((kind of |2025-03-10|) but replace {
+         -- huisvesting: GP.Huisvesting.GelijkmatigVerdeeld
+         -- geplaatst_in_pleeggezin: true }),
+      |2026-06-15|, 1, $30,000
+  assertion (gelijk_verdeeld = $176.17)
+  assertion (niet_bepaald = $191.93)
+  assertion (pleegkind = $285.65)
+```
+
+## Zorgtoeslagen (art. 14 tot 16)
+
+- Halfwees: 160 + 80 % × 160 = 288 euro.
+- Volle wees: 160 + 160 = 320 euro.
+- Specifieke ondersteuningsbehoefte, derde bedrag: 160 + 250,97 = 410,97 euro.
+
+```catala
+#[test]
+declaration scope TestZorgtoeslagen:
+  internal maandbedrag content money
+    depends on k content GP.Kind, datum content date,
+               aantal content integer, inkomen content money
+  output halfwees content money
+  output volle_wees content money
+  output ondersteuning content money
+
+scope TestZorgtoeslagen:
+  definition maandbedrag of k, datum, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: datum
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition halfwees equals
+    maandbedrag of
+      ((kind of |2020-09-01|) but replace {
+         -- wezenstatuut: GP.Wezenstatuut.EenOuderOverledenOfAfwezig }),
+      |2026-06-15|, 1, $80,000
+  definition volle_wees equals
+    maandbedrag of
+      ((kind of |2020-09-01|) but replace {
+         -- wezenstatuut: GP.Wezenstatuut.GeenOuderMeer }),
+      |2026-06-15|, 1, $80,000
+  definition ondersteuning equals
+    maandbedrag of
+      ((kind of |2020-09-01|) but replace {
+         -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.Niveau3 }),
+      |2026-06-15|, 1, $80,000
+  assertion (halfwees = $288)
+  assertion (volle_wees = $320)
+  assertion (ondersteuning = $410.97)
+```
+
+## Leeftijd (art. 8, § 2)
+
+Een kind geboren op 15 mei 2019 wordt 18 in mei 2037. Het geeft recht tot
+en met mei 2037, niet meer in juni 2037. Als student blijft het rechtgevend
+tot en met mei 2044 (25 jaar). Met een specifieke ondersteuningsbehoefte tot
+en met mei 2040 (21 jaar), en dan met de zorgtoeslag erbij.
+
+Een kind dat nog niet geboren is, geeft geen recht. Vanaf de maand van de
+geboorte wel, ook als de geboorte pas laat in de maand valt.
+
+```catala
+#[test]
+declaration scope TestLeeftijd:
+  internal maandbedrag content money
+    depends on k content GP.Kind, datum content date,
+               aantal content integer, inkomen content money
+  output mei_2037 content money
+  output juni_2037 content money
+  output student_mei_2044 content money
+  output student_juni_2044 content money
+  output ondersteuning_mei_2040 content money
+  output ondersteuning_juni_2040 content money
+  output voor_geboorte content money
+  output maand_van_geboorte content money
+
+scope TestLeeftijd:
+  definition maandbedrag of k, datum, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: datum
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition mei_2037 equals
+    maandbedrag of (kind of |2019-05-15|), |2037-05-31|, 1, $80,000
+  definition juni_2037 equals
+    maandbedrag of (kind of |2019-05-15|), |2037-06-01|, 1, $80,000
+  definition student_mei_2044 equals
+    maandbedrag of
+      ((kind of |2019-05-15|) but replace {
+         -- leerling_student_of_schoolverlater: true }),
+      |2044-05-01|, 1, $80,000
+  definition student_juni_2044 equals
+    maandbedrag of
+      ((kind of |2019-05-15|) but replace {
+         -- leerling_student_of_schoolverlater: true }),
+      |2044-06-01|, 1, $80,000
+  definition ondersteuning_mei_2040 equals
+    maandbedrag of
+      ((kind of |2019-05-15|) but replace {
+         -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.Niveau1 }),
+      |2040-05-01|, 1, $80,000
+  definition ondersteuning_juni_2040 equals
+    maandbedrag of
+      ((kind of |2019-05-15|) but replace {
+         -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.Niveau1 }),
+      |2040-06-01|, 1, $80,000
+  definition voor_geboorte equals
+    maandbedrag of (kind of |2026-07-20|), |2026-06-30|, 1, $30,000
+  definition maand_van_geboorte equals
+    maandbedrag of (kind of |2026-07-20|), |2026-07-01|, 1, $30,000
+  assertion (mei_2037 = $160)
+  assertion (juni_2037 = $0)
+  assertion (student_mei_2044 = $160)
+  assertion (student_juni_2044 = $0)
+  assertion (ondersteuning_mei_2040 = $240.75)
+  assertion (ondersteuning_juni_2040 = $0)
+  assertion (voor_geboorte = $0)
+  assertion (maand_van_geboorte = $223.86)
+```
+
+## Het gezin
+
+Drie kinderen, van wie één pas in augustus 2026 geboren wordt. In juni 2026
+zijn er dus twee rechtgevende kinderen: het gezin krijgt de bedragen voor een
+klein gezin. Bij 30.000 euro is dat 2 × 223,86 = 447,72 euro. In september
+2026 zijn er drie rechtgevende kinderen: 3 × 253,86 = 761,58 euro.
+
+```catala
+#[test]
+declaration scope TestGezin:
+  internal kinderen content list of GP.Kind
+  output juni content GP.GezinsbijslagGezin
+  output september content GP.GezinsbijslagGezin
+
+scope TestGezin:
+  definition kinderen equals
+    [(kind of |2020-02-01|); (kind of |2023-11-12|); (kind of |2026-08-03|)]
+  definition juni equals
+    output of GP.GezinsbijslagGezin with {
+      -- datum: |2026-06-15|
+      -- kinderen: kinderen
+      -- gezinsinkomen: $30,000
+    }
+  definition september equals
+    output of GP.GezinsbijslagGezin with {
+      -- datum: |2026-09-15|
+      -- kinderen: kinderen
+      -- gezinsinkomen: $30,000
+    }
+  assertion (juni.aantal_rechtgevende_kinderen = 2)
+  assertion (juni.totaal = $447.72)
+  assertion (september.aantal_rechtgevende_kinderen = 3)
+  assertion (september.totaal = $761.58)
+```
+
+## Startbedrag (art. 9 en 11)
+
+```catala
+#[test]
+declaration scope TestStartbedrag:
+  output geboorte content money
+  output levenloos content money
+  output adoptie content money
+
+scope TestStartbedrag:
+  definition geboorte equals
+    (output of GP.Startbedrag with {
+       -- datum: |2026-06-15| -- gebeurtenis: GP.Gebeurtenis.Geboorte }).bedrag
+  definition levenloos equals
+    (output of GP.Startbedrag with {
+       -- datum: |2026-06-15| -- gebeurtenis: GP.Gebeurtenis.LevenloosKind }).bedrag
+  definition adoptie equals
+    (output of GP.Startbedrag with {
+       -- datum: |2026-06-15| -- gebeurtenis: GP.Gebeurtenis.Adoptie }).bedrag
+  assertion (geboorte = $1,100)
+  assertion (levenloos = $1,100)
+  assertion (adoptie = $1,100)
+```
+
+## Universele participatietoeslagen (art. 19 tot 22/1)
+
+Voor 2026 is de peildatum 31 december 2025.
+
+- Geboren op 1 januari 2023: 2 jaar op de peildatum, dus 20 euro.
+- Geboren op 31 december 2021: precies 4 jaar op de peildatum, dus 35 euro.
+- Geboren op 1 januari 2022: nog 3 jaar op de peildatum, dus 20 euro.
+- Geboren in 2026 zelf: "vanaf de geboorte", dus 20 euro.
+- Zonder sociale toeslag in juli: niets.
+- Gelijkmatig verdeelde huisvesting: 35 / 2 = 17,50 euro.
+
+```catala
+#[test]
+declaration scope TestParticipatietoeslag:
+  internal participatie content money
+    depends on k content GP.Kind, jaar content integer,
+               sociale_toeslag content boolean
+  output twee_jaar content money
+  output precies_vier content money
+  output net_geen_vier content money
+  output geboren_in_jaar content money
+  output zonder_sociale_toeslag content money
+  output gelijk_verdeeld content money
+
+scope TestParticipatietoeslag:
+  definition participatie of k, jaar, sociale_toeslag equals
+    (output of GP.UniverseleParticipatietoeslag with {
+       -- jaar: jaar
+       -- kind: k
+       -- recht_op_sociale_toeslag_in_juli: sociale_toeslag
+     }).bedrag
+  definition twee_jaar equals participatie of (kind of |2023-01-01|), 2026, true
+  definition precies_vier equals participatie of (kind of |2021-12-31|), 2026, true
+  definition net_geen_vier equals participatie of (kind of |2022-01-01|), 2026, true
+  definition geboren_in_jaar equals participatie of (kind of |2026-03-03|), 2026, true
+  definition zonder_sociale_toeslag equals
+    participatie of (kind of |2021-12-31|), 2026, false
+  definition gelijk_verdeeld equals
+    participatie of
+      ((kind of |2021-12-31|) but replace {
+         -- huisvesting: GP.Huisvesting.GelijkmatigVerdeeld }),
+      2026, true
+  assertion (twee_jaar = $20)
+  assertion (precies_vier = $35)
+  assertion (net_geen_vier = $20)
+  assertion (geboren_in_jaar = $20)
+  assertion (zonder_sociale_toeslag = $0)
+  assertion (gelijk_verdeeld = $17.50)
+```

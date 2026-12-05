@@ -1,0 +1,199 @@
+> Using Groeipakket as GP
+
+# Eigenschappen van het Groeipakket
+
+Zoals bij de personenbelasting controleren deze tests een **eigenschap** voor
+een groot aantal gevallen tegelijk. Elke test verzamelt de gevallen waarin
+de eigenschap niet klopt; ze slaagt alleen als die lijst leeg is.
+
+De bedragen zijn de niet-geïndexeerde bedragen uit het decreet. De
+eigenschappen hangen daar niet van af: ze moeten ook gelden zodra de
+geïndexeerde bedragen in het model zitten.
+
+```catala
+declaration kind content GP.Kind
+  depends on geboren content date
+  equals GP.Kind {
+    -- geboortedatum: geboren
+    -- wezenstatuut: GP.Wezenstatuut.GeenWees
+    -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte
+    -- geplaatst_in_pleeggezin: false
+    -- leerling_student_of_schoolverlater: false
+    -- huisvesting: GP.Huisvesting.VolledigInDitGezin
+  }
+
+declaration peilmaand content date equals |2026-06-15|
+
+## Gezinsinkomens van 0 tot 70.000 euro in stappen van 10 euro.
+declaration stap content money equals $10
+
+declaration inkomens content list of money equals
+  map each i among List.sequence of 0, 7000 to stap * (decimal of i)
+
+## De inkomensgrenzen van art. 18, met één cent erboven.
+declaration grenzen content list of money equals
+  [$31,897.53; $31,897.54; $37,213.79; $37,213.80; $60,000; $60,000.01]
+
+declaration alle_inkomens content list of money equals
+  inkomens ++ grenzen
+
+declaration gezinsgroottes content list of integer equals [1; 2; 3; 4; 5]
+```
+
+## 1. Een hoger inkomen geeft nooit meer gezinsbijslag
+
+Voor elke gezinsgrootte daalt het bedrag per kind nooit als het inkomen
+stijgt (van elk rasterpunt naar het volgende, en over elke grens heen).
+
+```catala
+#[test]
+declaration scope EigenschapDalendInInkomen:
+  internal bedrag content money
+    depends on aantal content integer, inkomen content money
+  output schendingen content list of (integer, money)
+
+scope EigenschapDalendInInkomen:
+  definition bedrag of aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: peilmaand
+       -- kind: kind of |2024-01-01|
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition schendingen equals
+    combine all n among gezinsgroottes in acc initially [] with
+      acc ++
+      (map each x among
+         (list of x among alle_inkomens such that
+            (bedrag of n, (x + $0.01)) > (bedrag of n, x))
+       to (n, x))
+  assertion (schendingen = [])
+```
+
+## 2. Een groot gezin krijgt per kind nooit minder dan een klein gezin
+
+Art. 18 geeft gezinnen met meer dan twee rechtgevende kinderen een hogere
+sociale toeslag, tot een hogere inkomensgrens. Bij elk inkomen is het bedrag
+per kind voor drie kinderen dus minstens even hoog als voor twee.
+
+```catala
+#[test]
+declaration scope EigenschapGrootGezin:
+  internal bedrag content money
+    depends on aantal content integer, inkomen content money
+  output schendingen content list of money
+
+scope EigenschapGrootGezin:
+  definition bedrag of aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: peilmaand
+       -- kind: kind of |2024-01-01|
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition schendingen equals
+    list of x among alle_inkomens such that (bedrag of 3, x) < (bedrag of 2, x)
+  assertion (schendingen = [])
+```
+
+## 3. Twee halve sociale toeslagen zijn samen één volledige
+
+Bij gelijkmatig verdeelde huisvesting krijgt elk gezin de helft van de
+sociale toeslag. Samen krijgen beide gezinnen dus het volledige bedrag, op
+één cent na door de afronding van art. 4, § 2.
+
+```catala
+#[test]
+declaration scope EigenschapHalvering:
+  internal toeslagen content money
+    depends on huisvesting content GP.Huisvesting,
+               aantal content integer, inkomen content money
+  internal verschil content money
+    depends on aantal content integer, inkomen content money
+  output schendingen content list of (integer, money)
+
+scope EigenschapHalvering:
+  definition toeslagen of huisvesting, aantal, inkomen equals
+    (let r equals
+       output of GP.GezinsbijslagKind with {
+         -- datum: peilmaand
+         -- kind: (kind of |2024-01-01|) but replace { -- huisvesting: huisvesting }
+         -- aantal_rechtgevende_kinderen: aantal
+         -- gezinsinkomen: inkomen
+       }
+     in r.maandbedrag - r.basisbedrag)
+  definition verschil of aantal, inkomen equals
+    (toeslagen of GP.Huisvesting.GelijkmatigVerdeeld, aantal, inkomen) * 2.0
+    - (toeslagen of GP.Huisvesting.VolledigInDitGezin, aantal, inkomen)
+  definition schendingen equals
+    combine all n among gezinsgroottes in acc initially [] with
+      acc ++
+      (map each x among
+         (list of x among alle_inkomens such that
+            (verschil of n, x) > $0.01 or (verschil of n, x) < -$0.01)
+       to (n, x))
+  assertion (schendingen = [])
+```
+
+## 4. Studenten en kinderen met een ondersteuningsbehoefte verliezen nooit hun recht eerder
+
+Art. 8, § 2, 2° en 3° verlengen de periode waarin een kind rechtgevend is;
+ze korten ze nooit in. Voor elke maand van 2026 tot en met 2045 geldt: als
+een kind zonder bijzondere situatie rechtgevend is, dan is hetzelfde kind
+als student, en met een specifieke ondersteuningsbehoefte, het ook.
+
+```catala
+declaration maanden content list of date equals
+  combine all j among List.sequence of 2026, 2045 in acc initially [] with
+    acc ++ (map each m among List.sequence of 1, 12 to
+              Date.of_year_month_day of j, m, 1)
+
+#[test]
+declaration scope EigenschapVerlenging:
+  internal gewoon content GP.Kind
+  internal student content GP.Kind
+  internal ondersteuning content GP.Kind
+  output schendingen content list of date
+
+scope EigenschapVerlenging:
+  definition gewoon equals kind of |2019-05-15|
+  definition student equals
+    gewoon but replace { -- leerling_student_of_schoolverlater: true }
+  definition ondersteuning equals
+    gewoon but replace {
+      -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.Niveau1 }
+  definition schendingen equals
+    list of m among maanden such that
+      (GP.kind_is_rechtgevend of gewoon, m)
+      and (not (GP.kind_is_rechtgevend of student, m)
+           or not (GP.kind_is_rechtgevend of ondersteuning, m))
+  assertion (schendingen = [])
+```
+
+## 5. Een ouder kind krijgt nooit een lagere participatietoeslag
+
+De participatietoeslag stijgt met de leeftijd: 20, 35, 50 en 60 euro. Voor
+elke geboortedatum van 2 januari 2019 tot en met 31 december 2026 geldt: een
+kind dat één dag vroeger geboren is, krijgt in 2026 minstens evenveel.
+
+```catala
+declaration geboortedata content list of date equals
+  map each i among List.sequence of 0, 2920 to |2019-01-02| + 1 day * i
+
+#[test]
+declaration scope EigenschapParticipatieStijgtMetLeeftijd:
+  internal bedrag content money depends on geboren content date
+  output schendingen content list of date
+
+scope EigenschapParticipatieStijgtMetLeeftijd:
+  definition bedrag of geboren equals
+    (output of GP.UniverseleParticipatietoeslag with {
+       -- jaar: 2026
+       -- kind: kind of geboren
+       -- recht_op_sociale_toeslag_in_juli: true
+     }).bedrag
+  definition schendingen equals
+    list of d among geboortedata such that
+      (bedrag of (d - 1 day)) < (bedrag of d)
+  assertion (schendingen = [])
+```
