@@ -1,0 +1,96 @@
+> Using Gezin_netto as G
+
+> Using Personenbelasting_2026 as PB
+
+> Using Groeipakket as GP
+
+# Eigenschappen van het beschikbaar inkomen
+
+## Buiten de inkomensgrenzen van het Groeipakket houdt een gezin altijd minstens de helft over
+
+Voor vier gezinstypes en beroepsinkomsten van ouder 1 van 0 tot 80.000 euro
+in stappen van 100 euro: zolang de stap geen inkomensgrens van art. 18
+Groeipakketdecreet overschrijdt (31.897,53, 37.213,79 en 60.000 euro
+gezinsinkomen), stijgt het beschikbaar inkomen met minstens 50 euro.
+
+Die ondergrens volgt uit het hoogste tarief van 50 % in art. 130. Elke stap
+waarbij het beschikbaar inkomen daalt of minder dan de helft stijgt, ligt dus
+op een inkomensgrens van het Groeipakket. Daar zitten de vallen; het model
+vindt geen andere.
+
+```catala
+declaration structure Testgezin:
+  data alleenstaand content boolean
+  data inkomen_partner content money
+  data kinderen content list of G.Kind
+
+declaration kind content G.Kind
+  depends on geboren content date
+  equals G.Kind {
+    -- groeipakket: GP.Kind {
+         -- geboortedatum: geboren
+         -- wezenstatuut: GP.Wezenstatuut.GeenWees
+         -- ondersteuningsbehoefte: GP.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte
+         -- geplaatst_in_pleeggezin: false
+         -- leerling_student_of_schoolverlater: false
+         -- huisvesting: GP.Huisvesting.VolledigInDitGezin
+       }
+    -- gehandicapt: false
+    -- vermindering_kinderopvang: false
+  }
+
+declaration ouder content PB.Echtgenoot
+  depends on beroep content money
+  equals PB.Echtgenoot {
+    -- beroepsinkomsten: beroep
+    -- andere_inkomsten: $0
+    -- minstens_66_op_1_januari: false
+  }
+
+declaration gezinnen content list of Testgezin equals
+  [ Testgezin { -- alleenstaand: true -- inkomen_partner: $0
+                -- kinderen: [kind of |2020-05-01|] };
+    Testgezin { -- alleenstaand: true -- inkomen_partner: $0
+                -- kinderen: [kind of |2020-05-01|; kind of |2021-05-01|;
+                              kind of |2025-03-10|] };
+    Testgezin { -- alleenstaand: false -- inkomen_partner: $0
+                -- kinderen: [kind of |2020-05-01|; kind of |2022-05-01|] };
+    Testgezin { -- alleenstaand: false -- inkomen_partner: $15,000
+                -- kinderen: [kind of |2019-05-01|; kind of |2021-05-01|;
+                              (kind of |2023-05-01|)
+                                but replace { -- gehandicapt: true }] } ]
+
+declaration grenzen content list of money equals
+  [$31,897.53; $37,213.79; $60,000]
+
+declaration rooster content list of money equals
+  map each i among List.sequence of 0, 801 to $100 * (decimal of i)
+
+#[test]
+declaration scope EigenschapMinstensDeHelft:
+  internal beschikbaar content money
+    depends on g content Testgezin, x content money
+  output schendingen content list of (integer, money)
+
+scope EigenschapMinstensDeHelft:
+  definition beschikbaar of g, x equals
+    (output of G.NettoGezin with {
+       -- huishouden:
+            if g.alleenstaand
+            then G.Huishouden.AlleenstaandeOuder content (ouder of x)
+            else G.Huishouden.Koppel content G.Partners {
+                   -- ouder1: ouder of x
+                   -- ouder2: ouder of g.inkomen_partner }
+       -- kinderen: g.kinderen
+     }).beschikbaar_inkomen
+  definition schendingen equals
+    combine all g among gezinnen in acc initially [] with
+      acc ++ (map each x among
+        (list of x among rooster such that
+           (let gezinsinkomen equals x + g.inkomen_partner in
+            not (exists t among grenzen such that
+                   gezinsinkomen <= t and t < gezinsinkomen + $100)
+            and (beschikbaar of g, (x + $100)) - (beschikbaar of g, x) < $50))
+        to ((number of g.kinderen), x))
+  assertion (schendingen = [])
+```

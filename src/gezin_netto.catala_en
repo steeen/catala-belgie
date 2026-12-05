@@ -1,0 +1,150 @@
+> Module Gezin_netto
+
+> Using Personenbelasting_2026 as PB
+
+> Using Groeipakket as GP
+
+# Beschikbaar inkomen van een gezin: personenbelasting en Groeipakket samen
+
+Elke instantie rekent haar eigen regeling uit: de FOD Financiën de
+personenbelasting, Opgroeien de gezinsbijslagen. Een gezin krijgt ze allebei
+tegelijk. Deze module legt beide modellen samen en berekent wat een gezin per
+jaar overhoudt:
+
+**beschikbaar inkomen** = belastbaar inkomen − federale belasting (na
+terugbetaalbaar krediet) + 12 × de maandelijkse gezinsbijslag.
+
+Zo wordt zichtbaar wat een gezin echt overhoudt van extra inkomen, en waar de
+regelingen samen een *val* vormen: een punt waarop meer verdienen minder
+oplevert.
+
+**Afbakening en vereenvoudigingen.** Deze module voegt zelf geen regels toe;
+ze roept alleen de twee bestaande modellen aan. Wat daar niet in zit, zit hier
+ook niet in. Daarnaast:
+
+- **Gezinsinkomen.** De sociale toeslag van het Groeipakket hangt af van het
+  gezinsinkomen zoals de Vlaamse Regering het bepaalt, op basis van de
+  inkomsten van een referentiejaar *in het verleden*. Het model gebruikt het
+  belastbaar inkomen van het gezin in hetzelfde jaar. Het toont dus het
+  structurele effect voor een gezin waarvan het inkomen enkele jaren stabiel
+  blijft, niet het effect in het jaar zelf.
+- **Belasting.** Alleen de federale basisbelasting min het terugbetaalbare
+  krediet. Gewestelijke opcentiemen, gemeentebelasting,
+  belastingverminderingen en sociale bijdragen ontbreken. De echte
+  marginale druk ligt dus hoger dan hier berekend.
+- **Gezinsbijslag.** Basisbedrag, toeslagen en sociale toeslag voor één
+  representatieve maand (standaard juni 2026), maal twaalf. Startbedragen en
+  participatietoeslagen tellen niet mee. De bedragen zijn de
+  niet-geïndexeerde bedragen uit het decreet.
+- **Kinderen.** Alle kinderen in het Groeipakket zijn ook ten laste voor de
+  personenbelasting.
+
+```catala-metadata
+declaration structure Kind:
+  data groeipakket content GP.Kind
+  data gehandicapt content boolean
+  data vermindering_kinderopvang content boolean
+
+declaration structure Partners:
+  data ouder1 content PB.Echtgenoot
+  data ouder2 content PB.Echtgenoot
+
+declaration enumeration Huishouden:
+  -- AlleenstaandeOuder content PB.Echtgenoot
+  -- Koppel content Partners
+
+declaration scope NettoGezin:
+  input huishouden content Huishouden
+  input kinderen content list of Kind
+  context maand content date
+  context gezin_enkel_met_verwanten content boolean
+  output kinderen_ten_laste content list of PB.Kind
+  output belastbaar_inkomen_gezin content money
+  output belasting content money
+  output gezinsbijslag_per_maand content money
+  output gezinsbijslag_per_jaar content money
+  output beschikbaar_inkomen content money
+```
+
+## Invoer
+
+Een huishouden is een alleenstaande ouder of een koppel (gehuwd of wettelijk
+samenwonend, dus met een gemeenschappelijke aanslag). Per ouder worden de
+netto-beroepsinkomsten en de andere belastbare inkomsten gevraagd, zoals in
+de gemeenschappelijke aanslag.
+
+Per kind: de gegevens voor het Groeipakket, of het kind voor de
+personenbelasting als gehandicapt wordt aangemerkt, en of voor het kind de
+vermindering voor kinderopvang wordt gevraagd. Een kind telt voor art. 132,
+6° als jonger dan drie jaar als het geboren is na 1 januari 2024, dus jonger
+dan drie op 1 januari 2027 (het aanslagjaar), en er geen vermindering voor
+kinderopvang wordt gevraagd.
+
+Een alleenstaande ouder woont standaard alleen met kinderen of andere
+verwanten (art. 133, tweede lid).
+
+```catala
+scope NettoGezin:
+  definition maand equals |2026-06-15|
+  definition gezin_enkel_met_verwanten equals true
+
+  definition kinderen_ten_laste equals
+    map each k among kinderen to PB.Kind {
+      -- gehandicapt: k.gehandicapt
+      -- jonger_dan_drie_zonder_kinderopvang:
+           k.groeipakket.geboortedatum > |2024-01-01|
+           and not k.vermindering_kinderopvang
+    }
+
+  definition belastbaar_inkomen_gezin equals
+    match huishouden with pattern
+    -- AlleenstaandeOuder content o: o.beroepsinkomsten + o.andere_inkomsten
+    -- Koppel content p:
+         p.ouder1.beroepsinkomsten + p.ouder1.andere_inkomsten
+         + p.ouder2.beroepsinkomsten + p.ouder2.andere_inkomsten
+```
+
+## Belasting
+
+Een alleenstaande ouder wordt alleen belast (art. 130–134 WIB 92), een koppel
+krijgt een gemeenschappelijke aanslag. In beide gevallen telt de
+basisbelasting min het terugbetaalbare krediet; een negatief bedrag is een
+terugbetaling.
+
+```catala
+scope NettoGezin:
+  definition belasting equals
+    match huishouden with pattern
+    -- AlleenstaandeOuder content o:
+         (let r equals
+            output of PB.Personenbelasting with {
+              -- belastbaar_inkomen: o.beroepsinkomsten + o.andere_inkomsten
+              -- kinderen: kinderen_ten_laste
+              -- gezin_enkel_met_verwanten: gezin_enkel_met_verwanten
+              -- netto_beroepsinkomsten: o.beroepsinkomsten
+            }
+          in r.basisbelasting - r.belastingkrediet)
+    -- Koppel content p:
+         (output of PB.GemeenschappelijkeAanslag with {
+            -- echtgenoot1: p.ouder1
+            -- echtgenoot2: p.ouder2
+            -- kinderen: kinderen_ten_laste
+          }).totale_belasting
+```
+
+## Gezinsbijslag
+
+```catala
+scope NettoGezin:
+  definition gezinsbijslag_per_maand equals
+    (output of GP.GezinsbijslagGezin with {
+       -- datum: maand
+       -- kinderen: map each k among kinderen to k.groeipakket
+       -- gezinsinkomen: belastbaar_inkomen_gezin
+     }).totaal
+
+  definition gezinsbijslag_per_jaar equals gezinsbijslag_per_maand * 12.0
+
+  definition beschikbaar_inkomen equals
+    belastbaar_inkomen_gezin - belasting + gezinsbijslag_per_jaar
+```
