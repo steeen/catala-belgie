@@ -1,0 +1,208 @@
+> Using Personenbelasting_2026 as P
+
+# Eigenschappen van de gemeenschappelijke aanslag
+
+Zoals bij de andere eigenschapstests verzamelt elke test de gevallen waarin
+de eigenschap niet klopt; de test slaagt alleen als die lijst leeg is.
+
+Het rooster: beroepsinkomsten van echtgenoot 1 van 0 tot 120.000 euro in
+stappen van 250 euro, en voor echtgenoot 2 een reeks waarden rond de
+grenzen (basisbedrag, maximum van het quotiënt, schijfgrenzen). Elke
+eigenschap wordt gecontroleerd zonder kinderen, met één kind en met drie
+kinderen, waarvan één gehandicapt en één jonger dan drie jaar.
+
+```catala
+declaration rooster content list of money equals
+  map each i among List.sequence of 0, 481 to $250 * (decimal of i)
+
+declaration partners content list of money equals
+  [$0; $1; $5,000; $8,000; $11,550; $11,780; $12,790; $15,000;
+   $16,720; $20,000; $27,860; $29,510; $40,000; $51,070; $80,000]
+
+declaration gewoon_kind content P.Kind equals P.Kind {
+  -- gehandicapt: false
+  -- jonger_dan_drie_zonder_kinderopvang: false
+}
+
+declaration gezinnen content list of list of P.Kind equals
+  [[]; [gewoon_kind];
+   [gewoon_kind;
+    gewoon_kind but replace { -- gehandicapt: true };
+    gewoon_kind but replace { -- jonger_dan_drie_zonder_kinderopvang: true }]]
+
+declaration echtgenoot content P.Echtgenoot
+  depends on beroep content money
+  equals P.Echtgenoot {
+    -- beroepsinkomsten: beroep
+    -- andere_inkomsten: $0
+    -- minstens_66_op_1_januari: false
+  }
+```
+
+## 1. Het maakt niet uit wie echtgenoot 1 is
+
+De wet kent geen volgorde tussen de echtgenoten. Wisselen ze van plaats, dan
+blijft de totale belasting dezelfde.
+
+```catala
+#[test]
+declaration scope EigenschapSymmetrisch:
+  internal totaal content money
+    depends on x content money, y content money, k content list of P.Kind
+  output schendingen content list of (money, money)
+
+scope EigenschapSymmetrisch:
+  definition totaal of x, y, k equals
+    (output of P.GemeenschappelijkeAanslag with {
+       -- echtgenoot1: echtgenoot of x
+       -- echtgenoot2: echtgenoot of y
+       -- kinderen: k
+     }).totale_belasting
+  definition schendingen equals
+    combine all k among gezinnen in acc initially [] with
+      acc ++ (combine all y among partners in acc2 initially [] with
+        acc2 ++ (map each x among
+          (list of x among rooster such that
+             (totaal of x, y, k) != (totaal of y, x, k))
+          to (x, y)))
+  assertion (schendingen = [])
+```
+
+## 2. Het krediet blijft binnen het gezamenlijke maximum
+
+Samen krijgen de echtgenoten hoogstens 550 euro krediet per kind
+(gehandicapte kinderen dubbel). Geen krediet en geen basisbelasting is ooit
+negatief.
+
+```catala
+#[test]
+declaration scope EigenschapKredietBegrensd:
+  internal fout content boolean
+    depends on x content money, y content money, k content list of P.Kind
+  output schendingen content list of (money, money)
+
+scope EigenschapKredietBegrensd:
+  definition fout of x, y, k equals
+    (let u equals
+       (output of P.GemeenschappelijkeAanslag with {
+          -- echtgenoot1: echtgenoot of x
+          -- echtgenoot2: echtgenoot of y
+          -- kinderen: k
+        }).uitkomst in
+     let e1 equals u.echtgenoot1 in
+     let e2 equals u.echtgenoot2 in
+     e1.belastingkrediet + e2.belastingkrediet
+       > $550 * decimal of (number of k
+           + number of (list of c among k such that c.gehandicapt))
+     or e1.belastingkrediet < $0 or e2.belastingkrediet < $0
+     or e1.basisbelasting < $0 or e2.basisbelasting < $0)
+  definition schendingen equals
+    combine all k among gezinnen in acc initially [] with
+      acc ++ (combine all y among partners in acc2 initially [] with
+        acc2 ++ (map each x among
+          (list of x among rooster such that fout of x, y, k)
+          to (x, y)))
+  assertion (schendingen = [])
+```
+
+## 3. Meer verdienen geeft nooit minder basisbelasting
+
+Stijgen de beroepsinkomsten van één echtgenoot, dan daalt de basisbelasting
+van beide echtgenoten samen nooit.
+
+**Waarom niet de belasting na krediet?** Een eerste versie van deze test
+controleerde de totale belasting, dus na aftrek van het terugbetaalbare
+krediet. Die faalde bijvoorbeeld bij 9.750 en 10.000 euro met één kind:
+het krediet stijgt van 539 naar 550 euro, en het gezin betaalt dus *minder*
+naarmate het meer verdient. Dat is geen fout in het model maar een gevolg van
+art. 134, § 3: het basisdeel van de belastingvrije som telt maar mee tot het
+belastbaar inkomen, zodat de toeslagen voor kinderen bij een hoger inkomen in
+een duurdere schijf van het barema terechtkomen (30 % in plaats van 25 %),
+terwijl het inkomen zelf nog aan 25 % wordt belast. Het krediet stijgt zo tot
+het maximum van 550 euro per kind bereikt is. Een alleenstaande ouder heeft
+hetzelfde effect.
+
+```catala
+#[test]
+declaration scope EigenschapStijgend:
+  internal totaal content money
+    depends on x content money, y content money, k content list of P.Kind
+  output schendingen content list of (money, money)
+
+scope EigenschapStijgend:
+  definition totaal of x, y, k equals
+    (let u equals
+       (output of P.GemeenschappelijkeAanslag with {
+          -- echtgenoot1: echtgenoot of x
+          -- echtgenoot2: echtgenoot of y
+          -- kinderen: k
+        }).uitkomst in
+     u.echtgenoot1.basisbelasting + u.echtgenoot2.basisbelasting)
+  definition schendingen equals
+    combine all k among gezinnen in acc initially [] with
+      acc ++ (combine all y among partners in acc2 initially [] with
+        acc2 ++ (map each x among
+          (list of x among rooster such that
+             (totaal of (x + $250), y, k) < (totaal of x, y, k))
+          to (x, y)))
+  assertion (schendingen = [])
+```
+
+## 4. Twee gelijke verdieners betalen samen wat twee alleenstaanden betalen
+
+Zonder kinderen en met gelijke inkomens is er geen quotiënt en geen
+overdracht van belastingvrije som. Elke echtgenoot betaalt dan precies wat
+een alleenstaande met hetzelfde inkomen betaalt. Dat verbindt de nieuwe
+berekening met het bestaande model.
+
+```catala
+#[test]
+declaration scope EigenschapGelijkeVerdieners:
+  internal samen content money depends on x content money
+  internal alleen content money depends on x content money
+  output schendingen content list of money
+
+scope EigenschapGelijkeVerdieners:
+  definition samen of x equals
+    (output of P.GemeenschappelijkeAanslag with {
+       -- echtgenoot1: echtgenoot of x
+       -- echtgenoot2: echtgenoot of x
+     }).totale_belasting
+  definition alleen of x equals
+    (output of P.Personenbelasting with { -- belastbaar_inkomen: x })
+      .basisbelasting
+  definition schendingen equals
+    list of x among rooster such that (samen of x) != (alleen of x) * 2.0
+  assertion (schendingen = [])
+```
+
+## 5. Een gemeenschappelijke aanslag is nooit duurder dan twee aparte
+
+Zonder kinderen betalen gehuwden samen nooit meer dan twee alleenstaanden met
+dezelfde inkomens: het quotiënt wordt alleen toegepast als het voordelig is,
+en een overdracht van belastingvrije som kan de belasting alleen verlagen.
+
+```catala
+#[test]
+declaration scope EigenschapNietDuurder:
+  internal samen content money depends on x content money, y content money
+  internal alleen content money depends on x content money
+  output schendingen content list of (money, money)
+
+scope EigenschapNietDuurder:
+  definition samen of x, y equals
+    (output of P.GemeenschappelijkeAanslag with {
+       -- echtgenoot1: echtgenoot of x
+       -- echtgenoot2: echtgenoot of y
+     }).totale_belasting
+  definition alleen of x equals
+    (output of P.Personenbelasting with { -- belastbaar_inkomen: x })
+      .basisbelasting
+  definition schendingen equals
+    combine all y among partners in acc initially [] with
+      acc ++ (map each x among
+        (list of x among rooster such that
+           (samen of x, y) > (alleen of x) + (alleen of y))
+        to (x, y))
+  assertion (schendingen = [])
+```

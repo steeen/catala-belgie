@@ -8,9 +8,10 @@ Wetboek van de inkomstenbelastingen 1992 (WIB 92).
 **Afbakening (bewust klein gehouden):**
 
 - één belastingplichtige die alleen wordt belast, met of zonder kinderen ten
-  laste;
+  laste; de gemeenschappelijke aanslag van gehuwden en wettelijk
+  samenwonenden staat in een apart deel achteraan;
 - vertrekpunt is het *belastbaar inkomen* (beroepskosten, aftrekken enz. al verrekend);
-- geen huwelijksquotiënt, geen belastingverminderingen, geen opsplitsing
+- geen belastingverminderingen, geen opsplitsing
   federaal/gewestelijk, geen gemeentebelasting;
 - geen co-ouderschap (art. 132bis), geen andere personen ten laste dan
   kinderen (art. 132, 7° en 8°) en geen gehandicapte belastingplichtige;
@@ -82,17 +83,25 @@ basisbelasting bepaald op:
 - 45 % op de schijf van 29.510 tot 51.070 euro;
 - 50 % op het gedeelte boven 51.070 euro.
 
+Het barema staat in een aparte functie, zodat de gemeenschappelijke aanslag
+het per echtgenoot kan toepassen.
+
 ```catala
+declaration belasting_op_inkomen content money
+  depends on inkomen content money
+  equals
+    if inkomen <= $16,720 then
+      inkomen * 25%
+    else if inkomen <= $29,510 then
+      $4,180 + (inkomen - $16,720) * 40%
+    else if inkomen <= $51,070 then
+      $9,296 + (inkomen - $29,510) * 45%
+    else
+      $18,998 + (inkomen - $51,070) * 50%
+
 scope Personenbelasting:
   definition belasting_volgens_schijven equals
-    if belastbaar_inkomen <= $16,720 then
-      belastbaar_inkomen * 25%
-    else if belastbaar_inkomen <= $29,510 then
-      $4,180 + (belastbaar_inkomen - $16,720) * 40%
-    else if belastbaar_inkomen <= $51,070 then
-      $9,296 + (belastbaar_inkomen - $29,510) * 45%
-    else
-      $18,998 + (belastbaar_inkomen - $51,070) * 50%
+    belasting_op_inkomen of belastbaar_inkomen
 ```
 
 Toelichting bij de vaste bedragen: 4.180 = 25 % van 16.720;
@@ -135,14 +144,21 @@ Als gehandicapt aangemerkte kinderen tellen voor twee voor 1° tot 6°. De
 bedragen in 1° en 2° zijn verhoogd door de wet van 15 juli 2026 en gelden
 vanaf aanslagjaar 2027.
 
+Ook deze toeslag staat in functies, omdat de gemeenschappelijke aanslag ze
+nodig heeft.
+
 ```catala
-scope Personenbelasting:
-  definition aantal_kinderen_gewogen equals
+declaration gewogen_aantal content integer
+  depends on kinderen content list of Kind
+  equals
     number of kinderen
       + number of (list of k among kinderen such that k.gehandicapt)
 
-  definition toeslag_kinderen equals
-    (if aantal_kinderen_gewogen = 0 then $0
+declaration toeslag_voor_kinderen content money
+  depends on kinderen content list of Kind
+  equals
+    (let aantal_kinderen_gewogen equals gewogen_aantal of kinderen in
+     (if aantal_kinderen_gewogen = 0 then $0
      else if aantal_kinderen_gewogen = 1 then $2,130
      else if aantal_kinderen_gewogen = 2 then $5,130
      else if aantal_kinderen_gewogen = 3 then $11,440
@@ -151,7 +167,11 @@ scope Personenbelasting:
         number of (list of k among kinderen such that
           k.jonger_dan_drie_zonder_kinderopvang)
         + number of (list of k among kinderen such that
-          k.jonger_dan_drie_zonder_kinderopvang and k.gehandicapt))
+          k.jonger_dan_drie_zonder_kinderopvang and k.gehandicapt)))
+
+scope Personenbelasting:
+  definition aantal_kinderen_gewogen equals gewogen_aantal of kinderen
+  definition toeslag_kinderen equals toeslag_voor_kinderen of kinderen
 ```
 
 ## Artikel 133 WIB 92 – alleenstaande ouder
@@ -355,3 +375,281 @@ kind. Het model vergelijkt dat minimum met het hele krediet, inclusief het
 deel voor de bijkomende toeslag. Dat is een interpretatiekeuze; in de
 gevallen met leeflonen is die bijkomende toeslag meestal nul, omdat leeflonen
 niet meetellen voor de netto-beroepsinkomsten van 4.200 euro.
+
+# Gemeenschappelijke aanslag
+
+Gehuwden en wettelijk samenwonenden krijgen een gemeenschappelijke aanslag
+(art. 126 WIB 92). Hun inkomens worden niet opgeteld: elke echtgenoot wordt
+apart volgens de schijven belast (art. 130), maar met drie correcties:
+
+- het **huwelijksquotiënt** (art. 87 en 88): verdient één echtgenoot weinig
+  of niets, dan wordt een deel van de beroepsinkomsten van de andere aan hem
+  toegerekend;
+- de **belastingvrije som** wordt per echtgenoot bepaald, met de toeslagen
+  voor kinderen bij één van beiden, en een ongebruikt deel schuift door naar
+  de andere (art. 134, § 4, 1° tot 4°);
+- het **krediet voor kinderen** heeft één gezamenlijk maximum (art. 134,
+  § 4, 6°).
+
+**Afbakening:** vertrekpunt per echtgenoot zijn de netto-beroepsinkomsten en
+de andere belastbare inkomsten (na aftrekken). Niet gemodelleerd: de
+uitzonderingen van art. 126, § 2 (jaar van huwelijk of scheiding), gehandicapte
+echtgenoten, andere personen ten laste (art. 132, 7° en 8°), het minimale
+krediet van 425 euro en de belasting op roerende inkomsten in de vergelijking
+"verhoogt de belasting". Zonder roerende inkomsten valt die laatste weg.
+
+**Bron:** FisconetPlus, art. 87, 88, 126 en 134 WIB 92, inkomsten 2026,
+geraadpleegd op 5 december 2026. Art. 87, tweede lid, en art. 88 zijn
+vervangen door art. 27 en 30 van de wet van 15 juli 2026 en gelden vanaf
+aanslagjaar 2027.
+
+```catala-metadata
+declaration structure Echtgenoot:
+  data beroepsinkomsten content money
+  data andere_inkomsten content money
+  data minstens_66_op_1_januari content boolean
+
+declaration structure AanslagEchtgenoot:
+  data belastbaar_inkomen content money
+  data belastingvrije_som content money
+  data belasting_volgens_schijven content money
+  data basisbelasting content money
+  data deel_kinderen content money
+  data belastingkrediet content money
+
+declaration structure Uitkomst:
+  data toeslagen_bij_echtgenoot1 content boolean
+  data echtgenoot1 content AanslagEchtgenoot
+  data echtgenoot2 content AanslagEchtgenoot
+  data totale_belasting content money
+
+declaration scope GemeenschappelijkeAanslag:
+  input echtgenoot1 content Echtgenoot
+  input echtgenoot2 content Echtgenoot
+  context kinderen content list of Kind
+  output maximum_huwelijksquotient content money
+  output toegerekend_aan_echtgenoot1 content money
+  output toegerekend_aan_echtgenoot2 content money
+  output zonder_huwelijksquotient content Uitkomst
+  output met_huwelijksquotient content Uitkomst
+  output huwelijksquotient_toegepast content boolean
+  output uitkomst content Uitkomst
+  output totale_belasting content money
+```
+
+Zonder opgave zijn er geen kinderen ten laste.
+
+```catala
+scope GemeenschappelijkeAanslag:
+  definition kinderen equals []
+  assertion echtgenoot1.beroepsinkomsten >= $0
+  assertion echtgenoot2.beroepsinkomsten >= $0
+  assertion echtgenoot1.andere_inkomsten >= $0
+  assertion echtgenoot2.andere_inkomsten >= $0
+
+declaration kleinste content money
+  depends on a content money, b content money
+  equals if a < b then a else b
+
+declaration positief content money
+  depends on a content money
+  equals if a > $0 then a else $0
+```
+
+## Artikel 87 en 88 WIB 92 – huwelijksquotiënt
+
+Art. 87: heeft slechts één echtgenoot beroepsinkomsten, dan wordt 30 %
+daarvan toegerekend aan de andere. Art. 88: bedragen de beroepsinkomsten van
+één echtgenoot minder dan 30 % van het totaal, dan krijgt hij zoveel
+toegerekend dat hij op 30 % van het totaal uitkomt. Art. 87 is dus het
+geval van art. 88 waarin de ene echtgenoot niets verdient: 30 % van het
+totaal min nul. Het model gebruikt één formule voor beide.
+
+Het maximum is 12.790 euro als beide echtgenoten op 1 januari van het
+aanslagjaar 66 jaar zijn, anders 11.780 euro.
+
+**Interpretatiekeuze.** Art. 87 begrenst duidelijk het toegerekende deel.
+De tekst van art. 88 zegt dat "de som van zijn eigen beroepsinkomsten en het
+toegerekend deel 30 % van dat totale bedrag bereikt, doch niet hoger is dan
+11.780 euro". Letterlijk gelezen slaat het maximum op die som. Het model
+volgt de lezing van de praktijk: het maximum begrenst het toegerekende deel,
+zoals in art. 87. Dat staat op één plaats (`toegerekend`) en is eenvoudig te
+wijzigen.
+
+```catala
+declaration toegerekend content money
+  depends on eigen content money, andere content money, grens content money
+  equals
+    (let doel equals (eigen + andere) * 30% in
+     if eigen < doel then kleinste of (doel - eigen), grens else $0)
+
+scope GemeenschappelijkeAanslag:
+  definition maximum_huwelijksquotient equals
+    if echtgenoot1.minstens_66_op_1_januari
+       and echtgenoot2.minstens_66_op_1_januari
+    then $12,790 else $11,780
+
+  definition toegerekend_aan_echtgenoot1 equals
+    toegerekend of echtgenoot1.beroepsinkomsten,
+      echtgenoot2.beroepsinkomsten, maximum_huwelijksquotient
+
+  definition toegerekend_aan_echtgenoot2 equals
+    toegerekend of echtgenoot2.beroepsinkomsten,
+      echtgenoot1.beroepsinkomsten, maximum_huwelijksquotient
+```
+
+## Artikel 134, § 4 WIB 92 – belastingvrije som per echtgenoot
+
+Echtgenoot A krijgt het basisbedrag plus de toeslagen voor kinderen,
+echtgenoot B alleen het basisbedrag (1° en 2°). Daarna:
+
+- 3°: is het inkomen van A lager dan zijn belastingvrije som, dan gaat het
+  overschot naar B, maar hoogstens zoveel als het inkomen van B boven zijn
+  eigen belastingvrije som uitkomt;
+- 4°: is het inkomen van B lager dan zijn belastingvrije som, dan gaat het
+  volledige overschot naar A.
+
+Voor het krediet (tweede lid, 1°) bestaat wat A doorgeeft eerst uit het
+basisbedrag; pas wat daarboven ligt, komt uit de toeslagen voor kinderen. Wat
+B doorgeeft, is altijd basisbedrag.
+
+Per echtgenoot wordt de belastingvrije som opgedeeld in een *basisdeel* en een
+*kinderdeel*. De belasting en het niet-verrekenbare deel worden dan berekend
+zoals bij een alleenstaande (art. 134, § 2 en § 3): het basisdeel telt maar
+mee tot het belastbaar inkomen, het niet-verrekenbare deel valt eerst toe aan
+het kinderdeel.
+
+```catala
+declaration aanslag_echtgenoot content AanslagEchtgenoot
+  depends on inkomen content money, basisdeel content money,
+             kinderdeel content money
+  equals
+    (let schijven equals belasting_op_inkomen of inkomen in
+     let vrij equals basisdeel + kinderdeel in
+     let vermindering equals
+       kleinste of (barema_belastingvrije_som of vrij), schijven in
+     let onder equals kleinste of basisdeel, inkomen in
+     let belasting_mee equals
+       barema_belastingvrije_som of (onder + kinderdeel) in
+     let niet_verrekenbaar equals positief of (belasting_mee - schijven) in
+     let laag equals belasting_mee - barema_belastingvrije_som of onder in
+     let deel equals kleinste of niet_verrekenbaar, laag in
+     AanslagEchtgenoot {
+       -- belastbaar_inkomen: inkomen
+       -- belastingvrije_som: vrij
+       -- belasting_volgens_schijven: schijven
+       -- basisbelasting: schijven - vermindering
+       -- deel_kinderen: deel
+       -- belastingkrediet: deel
+     })
+```
+
+## Artikel 134, § 4, 6° – gezamenlijk maximum voor het krediet
+
+Het krediet van beide echtgenoten samen is hoogstens 550 euro per kind
+(gehandicapte kinderen tellen dubbel). Wordt dat maximum overschreden, dan
+wordt het evenredig verdeeld volgens het krediet van elke echtgenoot
+(tweede lid, 2°). Het aandeel van B is het maximum min dat van A, zodat de
+som niet door afronding een cent van het maximum afwijkt.
+
+De `totale_belasting` is de basisbelasting van beide echtgenoten min het
+krediet. Dat is de "belasting Staat" die art. 87, 88 en 134, § 4, derde
+lid, vergelijken.
+
+```catala
+declaration verdeling content Uitkomst
+  depends on inkomen1 content money, inkomen2 content money,
+             toeslag content money, maximum_krediet content money,
+             toeslagen_bij_1 content boolean
+  equals
+    (let inkomen_a equals if toeslagen_bij_1 then inkomen1 else inkomen2 in
+     let inkomen_b equals if toeslagen_bij_1 then inkomen2 else inkomen1 in
+     let vrij_a equals basisbedrag + toeslag in
+     let van_a equals
+       if inkomen_a < vrij_a
+       then kleinste of (vrij_a - inkomen_a), (positief of (inkomen_b - basisbedrag))
+       else $0 in
+     let van_b equals positief of (basisbedrag - inkomen_b) in
+     let basis_van_a equals kleinste of van_a, basisbedrag in
+     let kind_van_a equals van_a - basis_van_a in
+     let a equals aanslag_echtgenoot of inkomen_a,
+       (basisbedrag - basis_van_a + van_b), (toeslag - kind_van_a) in
+     let b equals aanslag_echtgenoot of inkomen_b,
+       (basisbedrag - van_b + basis_van_a), kind_van_a in
+     let som equals a.deel_kinderen + b.deel_kinderen in
+     let krediet_a equals
+       if som > maximum_krediet
+       then a.deel_kinderen * (maximum_krediet / som)
+       else a.deel_kinderen in
+     let krediet_b equals
+       if som > maximum_krediet then maximum_krediet - krediet_a
+       else b.deel_kinderen in
+     let a2 equals a but replace { -- belastingkrediet: krediet_a } in
+     let b2 equals b but replace { -- belastingkrediet: krediet_b } in
+     Uitkomst {
+       -- toeslagen_bij_echtgenoot1: toeslagen_bij_1
+       -- echtgenoot1: if toeslagen_bij_1 then a2 else b2
+       -- echtgenoot2: if toeslagen_bij_1 then b2 else a2
+       -- totale_belasting:
+            a.basisbelasting + b.basisbelasting - krediet_a - krediet_b
+     })
+```
+
+## Artikel 134, § 4, 2° en derde lid – bij wie de toeslagen komen
+
+De toeslagen komen bij de echtgenoot met het hoogste belastbaar inkomen
+(2°), tenzij de totale belasting lager is als ze bij de andere komen (derde
+lid). Bij gelijke inkomens kiest het model eerst echtgenoot 1; het derde lid
+corrigeert dat als echtgenoot 2 voordeliger is.
+
+```catala
+declaration beste_verdeling content Uitkomst
+  depends on inkomen1 content money, inkomen2 content money,
+             toeslag content money, maximum_krediet content money
+  equals
+    (let hoogste_is_1 equals inkomen1 >= inkomen2 in
+     let gewoon equals
+       verdeling of inkomen1, inkomen2, toeslag, maximum_krediet, hoogste_is_1 in
+     let omgekeerd equals
+       verdeling of inkomen1, inkomen2, toeslag, maximum_krediet,
+         (not hoogste_is_1) in
+     if omgekeerd.totale_belasting < gewoon.totale_belasting
+     then omgekeerd else gewoon)
+```
+
+## Wanneer het huwelijksquotiënt niet wordt toegepast
+
+Art. 87 en 88 worden niet toegepast als de belasting daardoor stijgt. Het
+model berekent dus beide aanslagen, elk met de voordeligste plaats voor de
+toeslagen, en houdt het huwelijksquotiënt alleen als het de belasting niet
+verhoogt.
+
+```catala
+scope GemeenschappelijkeAanslag:
+  definition zonder_huwelijksquotient equals
+    beste_verdeling of
+      (echtgenoot1.beroepsinkomsten + echtgenoot1.andere_inkomsten),
+      (echtgenoot2.beroepsinkomsten + echtgenoot2.andere_inkomsten),
+      (toeslag_voor_kinderen of kinderen),
+      ($550 * decimal of (gewogen_aantal of kinderen))
+
+  definition met_huwelijksquotient equals
+    beste_verdeling of
+      (echtgenoot1.beroepsinkomsten + echtgenoot1.andere_inkomsten
+         + toegerekend_aan_echtgenoot1 - toegerekend_aan_echtgenoot2),
+      (echtgenoot2.beroepsinkomsten + echtgenoot2.andere_inkomsten
+         + toegerekend_aan_echtgenoot2 - toegerekend_aan_echtgenoot1),
+      (toeslag_voor_kinderen of kinderen),
+      ($550 * decimal of (gewogen_aantal of kinderen))
+
+  definition huwelijksquotient_toegepast equals
+    (toegerekend_aan_echtgenoot1 > $0 or toegerekend_aan_echtgenoot2 > $0)
+    and met_huwelijksquotient.totale_belasting
+          <= zonder_huwelijksquotient.totale_belasting
+
+  definition uitkomst equals
+    if huwelijksquotient_toegepast then met_huwelijksquotient
+    else zonder_huwelijksquotient
+
+  definition totale_belasting equals uitkomst.totale_belasting
+```

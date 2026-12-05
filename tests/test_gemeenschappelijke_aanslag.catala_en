@@ -1,0 +1,358 @@
+> Using Personenbelasting_2026 as P
+
+# Tests voor de gemeenschappelijke aanslag
+
+Alle bedragen zijn met de hand nagerekend. Basisbedrag 11.550 euro; belasting
+daarop 25 % × 11.550 = 2.887,50 euro.
+
+```catala
+declaration echtgenoot content P.Echtgenoot
+  depends on beroep content money
+  equals P.Echtgenoot {
+    -- beroepsinkomsten: beroep
+    -- andere_inkomsten: $0
+    -- minstens_66_op_1_januari: false
+  }
+
+declaration kind content P.Kind equals P.Kind {
+  -- gehandicapt: false
+  -- jonger_dan_drie_zonder_kinderopvang: false
+}
+```
+
+## 1. Eén verdiener, huwelijksquotiënt begrensd (art. 87)
+
+Beroepsinkomsten 60.000 en 0 euro. 30 % is 18.000, begrensd tot 11.780.
+Echtgenoot 1 wordt belast op 48.220 euro: 9.296 + 45 % × 18.710 = 17.715,50,
+min 2.887,50 = 14.828. Echtgenoot 2 op 11.780: 2.945 − 2.887,50 = 57,50.
+Samen 14.885,50 euro.
+
+Zonder huwelijksquotiënt gaat de volledige belastingvrije som van echtgenoot 2
+naar echtgenoot 1 (4°): 23.100 euro, belasting daarop 4.428,50 + 40 % × 6.380 =
+6.980,50. Op 60.000 euro: 23.463 − 6.980,50 = 16.482,50. Het quotiënt is dus
+voordeliger.
+
+```catala
+#[test]
+declaration scope TestEenVerdiener:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestEenVerdiener:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $60,000
+    -- echtgenoot2: echtgenoot of $0
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $11,780)
+  assertion (r.toegerekend_aan_echtgenoot1 = $0)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $16,482.50)
+  assertion r.huwelijksquotient_toegepast
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $14,828)
+  assertion (r.uitkomst.echtgenoot2.basisbelasting = $57.50)
+  assertion (r.totale_belasting = $14,885.50)
+```
+
+## 2. Dezelfde situatie, beide echtgenoten 66 jaar
+
+Het maximum wordt 12.790 euro. Belastbaar 47.210 en 12.790 euro:
+17.261 − 2.887,50 = 14.373,50 en 3.197,50 − 2.887,50 = 310. Samen 14.683,50.
+
+```catala
+#[test]
+declaration scope TestEenVerdiener66:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestEenVerdiener66:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: (echtgenoot of $60,000)
+         but replace { -- minstens_66_op_1_januari: true }
+    -- echtgenoot2: (echtgenoot of $0)
+         but replace { -- minstens_66_op_1_januari: true }
+  }
+  assertion (r.maximum_huwelijksquotient = $12,790)
+  assertion (r.toegerekend_aan_echtgenoot2 = $12,790)
+  assertion (r.totale_belasting = $14,683.50)
+```
+
+Is maar één van beiden 66, dan blijft het maximum 11.780 euro.
+
+```catala
+#[test]
+declaration scope TestEenEchtgenoot66:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestEenEchtgenoot66:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: (echtgenoot of $60,000)
+         but replace { -- minstens_66_op_1_januari: true }
+    -- echtgenoot2: echtgenoot of $0
+  }
+  assertion (r.maximum_huwelijksquotient = $11,780)
+  assertion (r.totale_belasting = $14,885.50)
+```
+
+## 3. Twee verdieners, één onder 30 % (art. 88)
+
+Beroepsinkomsten 40.000 en 5.000 euro. 30 % van 45.000 is 13.500; echtgenoot 2
+krijgt 8.500 toegerekend. Belastbaar 31.500 en 13.500 euro:
+10.191,50 − 2.887,50 = 7.304 en 3.375 − 2.887,50 = 487,50. Samen 7.791,50.
+
+Zonder quotiënt: echtgenoot 2 gebruikt 5.000 van zijn belastingvrije som, de
+rest (6.550) gaat naar echtgenoot 1: belastingvrije som 18.100, belasting
+daarop 4.980,50. Op 40.000: 14.016,50 − 4.980,50 = 9.036.
+
+```catala
+#[test]
+declaration scope TestTweeVerdieners:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestTweeVerdieners:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $40,000
+    -- echtgenoot2: echtgenoot of $5,000
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $8,500)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $9,036)
+  assertion (r.totale_belasting = $7,791.50)
+```
+
+## 4. Beide boven 30 %: geen huwelijksquotiënt
+
+30.000 en 20.000 euro: 6.629 + (5.492 − 2.887,50) = 9.233,50 euro.
+
+```catala
+#[test]
+declaration scope TestGeenQuotient:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestGeenQuotient:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $30,000
+    -- echtgenoot2: echtgenoot of $20,000
+  }
+  assertion (r.toegerekend_aan_echtgenoot1 = $0)
+  assertion (r.toegerekend_aan_echtgenoot2 = $0)
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.totale_belasting = $9,233.50)
+```
+
+## 5. Twee kinderen bij de echtgenoot met het hoogste inkomen
+
+Beroepsinkomsten 50.000 en 0 euro, twee kinderen (toeslag 5.130 euro).
+Met quotiënt: 38.220 en 11.780 euro. Echtgenoot 1 heeft een belastingvrije som
+van 16.680 euro, belasting daarop 2.937,50 + 30 % × 4.930 = 4.416,50.
+13.215,50 − 4.416,50 = 8.799; echtgenoot 2 betaalt 57,50. Samen 8.856,50.
+
+Komen de toeslagen bij echtgenoot 2, dan gaat 4.900 euro van zijn
+belastingvrije som naar echtgenoot 1. Echtgenoot 1 betaalt dan 13.215,50 −
+4.347,50 = 8.868, echtgenoot 2 niets, met een krediet van 1,50 euro: samen
+8.866,50. Dat is duurder, dus blijven de toeslagen bij echtgenoot 1.
+
+```catala
+#[test]
+declaration scope TestKinderen:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestKinderen:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $50,000
+    -- echtgenoot2: echtgenoot of $0
+    -- kinderen: [kind; kind]
+  }
+  assertion r.uitkomst.toeslagen_bij_echtgenoot1
+  assertion (r.uitkomst.echtgenoot1.belastingvrije_som = $16,680)
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $8,799)
+  assertion (r.totale_belasting = $8,856.50)
+```
+
+## 6. Laag inkomen: het gezamenlijke maximum van het krediet
+
+Beroepsinkomsten 12.000 en 0 euro, drie kinderen (toeslag 11.440, maximum
+krediet 3 × 550 = 1.650 euro). Met quotiënt: 8.400 en 3.600 euro. Echtgenoot 2
+heeft 7.950 euro belastingvrije som over, die naar echtgenoot 1 gaat.
+Niemand betaalt basisbelasting. Het niet-verrekenbare deel bij echtgenoot 1:
+belasting op 8.400 + 11.440 = 19.840 euro is 5.676,50, min 2.100 =
+3.576,50. Dat wordt begrensd tot 1.650 euro.
+
+```catala
+#[test]
+declaration scope TestKredietMaximum:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestKredietMaximum:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $12,000
+    -- echtgenoot2: echtgenoot of $0
+    -- kinderen: [kind; kind; kind]
+  }
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $0)
+  assertion (r.uitkomst.echtgenoot2.basisbelasting = $0)
+  assertion (r.met_huwelijksquotient.echtgenoot1.deel_kinderen = $3,576.50)
+  assertion (r.uitkomst.echtgenoot1.belastingkrediet
+             + r.uitkomst.echtgenoot2.belastingkrediet = $1,650)
+  assertion (r.totale_belasting = -$1,650)
+```
+
+## 7. Andere inkomsten tellen niet mee voor het quotiënt
+
+Echtgenoot 2 heeft geen beroepsinkomsten, maar wel 10.000 euro andere
+inkomsten. Het quotiënt rekent alleen met beroepsinkomsten: 30 % van 30.000 is
+9.000. Belastbaar: 21.000 en 19.000 euro. 4.180 + 40 % × 4.280 = 5.892 en
+4.180 + 40 % × 2.280 = 5.092, min tweemaal 2.887,50: samen 5.209 euro.
+
+Zonder quotiënt: 30.000 en 10.000 euro. 9.296 + 45 % × 490 = 9.516,50, plus
+1.550 overgedragen belastingvrije som: belasting op 13.100 is 3.342,50.
+9.516,50 − 3.342,50 = 6.174. Het quotiënt wordt dus toegepast.
+
+```catala
+#[test]
+declaration scope TestAndereInkomsten:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestAndereInkomsten:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $30,000
+    -- echtgenoot2: (echtgenoot of $0)
+         but replace { -- andere_inkomsten: $10,000 }
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $9,000)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $6,174)
+  assertion (r.totale_belasting = $5,209)
+```
+
+## 8. Het quotiënt wordt niet toegepast als het krediet daardoor daalt
+
+Beroepsinkomsten 10.000 en 0 euro, één kind. Zonder quotiënt krijgt
+echtgenoot 1 de volledige belastingvrije som van echtgenoot 2: het
+niet-verrekenbare deel is 3.051,50 − 2.500 = 551,50, begrensd tot 550 euro.
+Met quotiënt (7.000 en 3.000 euro) is dat 2.282,50 − 1.750 = 532,50. Het
+quotiënt zou de belasting dus met 17,50 euro verhogen en wordt niet
+toegepast (art. 87, eerste lid).
+
+```catala
+#[test]
+declaration scope TestQuotientNietToegepast:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestQuotientNietToegepast:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $10,000
+    -- echtgenoot2: echtgenoot of $0
+    -- kinderen: [kind]
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $3,000)
+  assertion (r.met_huwelijksquotient.totale_belasting = -$532.50)
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.totale_belasting = -$550)
+```
+
+## 9. Art. 134, § 4, 4°: de belastingvrije som van de laagste verdiener schuift door
+
+Geen beroepsinkomsten, dus geen quotiënt: andere inkomsten van 20.000 en
+5.000 euro, één kind (toeslag 2.130). Echtgenoot 2 gebruikt 5.000 euro van
+zijn belastingvrije som; 6.550 euro gaat naar echtgenoot 1, die dan een
+belastingvrije som van 11.550 + 6.550 + 2.130 = 20.230 euro heeft. Belasting
+daarop: 5.832,50, meer dan de 5.492 euro belasting op zijn inkomen. Het
+basisdeel (18.100) blijft onder het inkomen, dus het niet-verrekenbare deel
+van 340,50 euro valt op de toeslag voor het kind en wordt krediet.
+
+```catala
+#[test]
+declaration scope TestOverdrachtVierde:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestOverdrachtVierde:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: (echtgenoot of $0) but replace { -- andere_inkomsten: $20,000 }
+    -- echtgenoot2: (echtgenoot of $0) but replace { -- andere_inkomsten: $5,000 }
+    -- kinderen: [kind]
+  }
+  assertion (r.uitkomst.echtgenoot1.belastingvrije_som = $20,230)
+  assertion (r.uitkomst.echtgenoot1.belastingkrediet = $340.50)
+  assertion (r.totale_belasting = -$340.50)
+```
+
+## 10. Art. 134, § 4, 3°: wat doorschuift is eerst basisbedrag
+
+20.000 en 13.000 euro, drie kinderen (toeslag 11.440, maximum krediet 1.650).
+Echtgenoot 1 heeft een belastingvrije som van 22.990 euro, 2.990 meer dan zijn
+inkomen. Echtgenoot 2 kan daarvan maar 13.000 − 11.550 = 1.450 opnemen. Dat
+deel geldt als basisbedrag (tweede lid, 1°). Bij echtgenoot 1 blijft dus een
+basisdeel van 10.100 en het volledige kinderdeel van 11.440 euro: belasting op
+21.540 euro is 6.356,50, min 5.492 = 864,50 euro krediet. Echtgenoot 2 heeft
+een kleine overschrijding (3.312,50 − 3.250 = 62,50), maar die gaat over
+basisbedrag en wordt geen krediet.
+
+```catala
+#[test]
+declaration scope TestOverdrachtDerde:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestOverdrachtDerde:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $20,000
+    -- echtgenoot2: echtgenoot of $13,000
+    -- kinderen: [kind; kind; kind]
+  }
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.uitkomst.echtgenoot2.belastingvrije_som = $13,000)
+  assertion (r.uitkomst.echtgenoot2.belastingkrediet = $0)
+  assertion (r.totale_belasting = -$864.50)
+```
+
+## 11. Derde lid en evenredige verdeling van het maximum
+
+25.000 en 18.000 euro, vijf kinderen (toeslag 25.580, maximum krediet
+2.750). Geen quotiënt: 18.000 is meer dan 30 % van 43.000.
+
+Bij de hoogste verdiener (2°) geven de toeslagen een krediet van 2.661,50
+euro. Bij de laagste verdiener (derde lid): die schuift 13.450 euro door
+(11.550 basisbedrag en 1.900 uit de toeslagen) en houdt 23.680 euro
+toeslagen. Krediet: 7.212,50 − 4.692 = 2.520,50 bij echtgenoot 2 en 248,50 bij
+echtgenoot 1, samen 2.769, begrensd tot 2.750. Dat is voordeliger, dus komen
+de toeslagen bij echtgenoot 2.
+
+Evenredige verdeling (tweede lid, 2°): echtgenoot 2 krijgt
+2.520,50 × 2.750 / 2.769 = 2.503,205… ≈ 2.503,21 euro, echtgenoot 1 de rest:
+246,79 euro.
+
+```catala
+#[test]
+declaration scope TestDerdeLid:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestDerdeLid:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $25,000
+    -- echtgenoot2: echtgenoot of $18,000
+    -- kinderen: [kind; kind; kind; kind; kind]
+  }
+  assertion not r.uitkomst.toeslagen_bij_echtgenoot1
+  assertion (r.uitkomst.echtgenoot2.deel_kinderen = $2,520.50)
+  assertion (r.uitkomst.echtgenoot1.deel_kinderen = $248.50)
+  assertion (r.uitkomst.echtgenoot2.belastingkrediet = $2,503.21)
+  assertion (r.uitkomst.echtgenoot1.belastingkrediet = $246.79)
+  assertion (r.totale_belasting = -$2,750)
+```
+
+## 12. Bij gelijke uitkomst komen de toeslagen bij de hoogste verdiener
+
+Echtgenoot 2 verdient 50.000 euro, echtgenoot 1 niets; twee kinderen. Zonder
+quotiënt is de belasting even hoog, bij wie de toeslagen ook komen (9.465,50
+euro). Het derde lid is dan niet van toepassing, en 2° geeft de toeslagen
+aan echtgenoot 2.
+
+```catala
+#[test]
+declaration scope TestGelijkeUitkomst:
+  output r content P.GemeenschappelijkeAanslag
+
+scope TestGelijkeUitkomst:
+  definition r equals output of P.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: echtgenoot of $0
+    -- echtgenoot2: echtgenoot of $50,000
+    -- kinderen: [kind; kind]
+  }
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $9,465.50)
+  assertion not r.zonder_huwelijksquotient.toeslagen_bij_echtgenoot1
+  assertion (r.totale_belasting = $8,856.50)
+```

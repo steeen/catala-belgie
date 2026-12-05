@@ -4,7 +4,7 @@ include_dirs = [ "src", "tests" ]
 [[target]]
 name    = "personenbelasting"
 modules = [ "Personenbelasting_2026" ]
-tests   = [ "tests/test_personenbelasting_2026.catala_en", "tests/test_kinderen_ten_laste.catala_en", "tests/eigenschappen_personenbelasting.catala_en" ]
+tests   = [ "tests/test_personenbelasting_2026.catala_en", "tests/test_kinderen_ten_laste.catala_en", "tests/eigenschappen_personenbelasting.catala_en", "tests/test_gemeenschappelijke_aanslag.catala_en", "tests/eigenschappen_gemeenschappelijke_aanslag.catala_en" ]
 
 [[target]]
 name    = "erfrecht"

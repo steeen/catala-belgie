@@ -28,7 +28,7 @@ declaration peilmaand content date equals |2026-06-15|
 declaration stap content money equals $10
 
 declaration inkomens content list of money equals
-  map each i among List.sequence of 0, 7000 to stap * (decimal of i)
+  map each i among List.sequence of 0, 7001 to stap * (decimal of i)
 
 ## De inkomensgrenzen van art. 18, met één cent erboven.
 declaration grenzen content list of money equals
@@ -144,8 +144,8 @@ als student, en met een specifieke ondersteuningsbehoefte, het ook.
 
 ```catala
 declaration maanden content list of date equals
-  combine all j among List.sequence of 2026, 2045 in acc initially [] with
-    acc ++ (map each m among List.sequence of 1, 12 to
+  combine all j among List.sequence of 2026, 2046 in acc initially [] with
+    acc ++ (map each m among List.sequence of 1, 13 to
               Date.of_year_month_day of j, m, 1)
 
 #[test]
@@ -178,7 +178,7 @@ kind dat één dag vroeger geboren is, krijgt in 2026 minstens evenveel.
 
 ```catala
 declaration geboortedata content list of date equals
-  map each i among List.sequence of 0, 2920 to |2019-01-02| + 1 day * i
+  map each i among List.sequence of 0, 2921 to |2019-01-02| + 1 day * i
 
 #[test]
 declaration scope EigenschapParticipatieStijgtMetLeeftijd:

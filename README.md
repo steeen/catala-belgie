@@ -14,7 +14,7 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 
 | Module | Wetgeving | Franse tegenhanger | Tests |
 |---|---|---|---|
-| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 130–134: federale basisbelasting met kinderen ten laste en terugbetaalbaar belastingkrediet, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [13 kinderen](tests/test_kinderen_ten_laste.catala_en) + [10 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) |
+| [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 87–88 en 130–134: federale basisbelasting voor alleenstaanden en gehuwden (huwelijksquotiënt, gemeenschappelijke aanslag), met kinderen ten laste en terugbetaalbaar belastingkrediet, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [13 kinderen](tests/test_kinderen_ten_laste.catala_en) + [10 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) + [12 gehuwden](tests/test_gemeenschappelijke_aanslag.catala_en) + [5 eigenschappen gehuwden](tests/eigenschappen_gemeenschappelijke_aanslag.catala_en) |
 | [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) + [4 eigenschappen](tests/eigenschappen_erfrecht.catala_en) |
 | [`src/groeipakket.catala_en`](src/groeipakket.catala_en) | Groeipakketdecreet van 2018, art. 4–22/1: Vlaamse gezinsbijslagen (startbedrag, basisbedrag, zorgtoeslagen, sociale toeslag, universele participatietoeslagen) | `allocations_familiales` | [8](tests/test_groeipakket.catala_en) + [5 eigenschappen](tests/eigenschappen_groeipakket.catala_en) |
 
@@ -33,8 +33,21 @@ en een `clerk.toml` die beide samenbrengt.
   terugbetaalbaar belastingkrediet (art. 134 §3, maximaal 550 euro per kind)
   en het minimale krediet van 425 euro bij leeflonen (art. 41 van de wet
   van 15 juli 2026). Niet in het model: co-ouderschap (art. 132bis), andere
-  personen ten laste, gemeenschappelijke aanslag en huwelijksquotiënt,
-  belastingverminderingen, gewestelijke opcentiemen en gemeentebelasting.
+  personen ten laste, belastingverminderingen, gewestelijke opcentiemen en
+  gemeentebelasting.
+- **Gemeenschappelijke aanslag:** twee echtgenoten of wettelijk
+  samenwonenden, met per echtgenoot de netto-beroepsinkomsten en de andere
+  belastbare inkomsten. Wel in het model: het huwelijksquotiënt (art. 87 en
+  88, 30 % met een maximum van 11.780 euro, of 12.790 euro als beiden 66
+  zijn), dat niet wordt toegepast als het de belasting verhoogt; de
+  belastingvrije som per echtgenoot met overdracht van het overschot
+  (art. 134, § 4, 1°–4°); de toeslagen voor kinderen bij de hoogste verdiener,
+  of bij de laagste als dat voordeliger is (derde lid); en het gezamenlijke
+  maximum voor het krediet, evenredig verdeeld (6°). Niet in het model: het
+  jaar van huwelijk of scheiding (art. 126, § 2), gehandicapte echtgenoten,
+  het minimale krediet van 425 euro en roerende inkomsten. Eén
+  interpretatiekeuze: het maximum van art. 88 begrenst het *toegerekende
+  deel*, zoals in art. 87, al zegt de tekst letterlijk "de som".
   Alle bedragen zijn nagekeken in de geïndexeerde tekst van het WIB 92 voor
   inkomsten 2026 op FisconetPlus en in het Belgisch Staatsblad.
 - **Groeipakket:** kinderen geboren na 31 december 2018 (geen
@@ -78,7 +91,18 @@ bijgekomen. Nu wordt elke fout door minstens één test gevangen. Voor het
 Groeipakket zijn vijftien fouten ingebouwd (een verkeerde wezentoeslag, een
 verschoven inkomensgrens, een pleegkind dat toch gehalveerd wordt, een
 verkeerde leeftijdsgrens, ...); elk ervan wordt door minstens één test
-gevangen.
+gevangen. Voor de gemeenschappelijke aanslag zijn het er achttien (25 % in
+plaats van 30 %, geen maximum, het maximum op de som, het quotiënt altijd
+toepassen, de overdracht van art. 134, § 4, 3° niet begrenzen, het derde lid
+weglaten, het krediet per echtgenoot begrenzen, ...). Zes overleefden eerst;
+vier daarvan bleken alleen met kinderen een verschil te maken. Met vijf
+gerichte, met de hand nagerekende tests worden ze nu alle achttien gevangen.
+
+Bij het zoeken naar die gevallen bleek dat `List.sequence of a, b` in Catala
+de bovengrens **niet** meeneemt (`List.sequence of 0, 3` is `[0; 1; 2]`).
+Daardoor liepen de roosters van de eigenschapstests telkens één stap te kort,
+en controleerde de Groeipakket-test over de verlenging nooit de maand
+december. De grenzen zijn rechtgezet; alle tests slagen.
 
 Een eigenschapstest bracht ook iets in de wet zelf aan het licht. Onder
 13.530 euro belastbaar inkomen kan het krediet voor kinderen sneller stijgen

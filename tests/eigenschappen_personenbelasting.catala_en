@@ -18,7 +18,7 @@ het raster en de grenzen tot op de cent wel om sprongen en dalingen te vinden.
 declaration stap content money equals $25
 
 declaration rooster content list of money equals
-  map each i among List.sequence of 0, 10000 to stap * (decimal of i)
+  map each i among List.sequence of 0, 10001 to stap * (decimal of i)
 
 ## Schijfgrenzen van art. 130 en van het barema van art. 134.
 declaration grenzen content list of money equals
@@ -219,7 +219,7 @@ belastingkrediet bedoeld; een negatief bedrag is een terugbetaling.
 
 ```catala
 declaration rooster_gezinnen content list of money equals
-  map each i among List.sequence of 0, 2400 to stap * (decimal of i)
+  map each i among List.sequence of 0, 2401 to stap * (decimal of i)
 
 declaration structure Gezin:
   data kinderen content list of Personenbelasting_2026.Kind
