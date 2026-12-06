@@ -6,8 +6,11 @@
 
 # Tests voor het beschikbaar inkomen van een gezin
 
-Alle bedragen zijn met de hand nagerekend. Gezinsbijslag: basisbedrag 160
-euro per kind, sociale toeslag volgens art. 18 (niet-geïndexeerd).
+Alle bedragen zijn met de hand nagerekend. Tests 1 tot 5 rekenen met juni
+2026, dus met de niet-geïndexeerde bedragen uit het decreet: basisbedrag 160
+euro per kind, sociale toeslag volgens art. 18. Test 6 rekent met de
+standaardmaand oktober 2026 en de bedragen die sinds 1 september 2026
+gelden.
 
 Belasting: `basisbelasting_min_krediet` is de belasting Staat min het
 krediet. De `belasting` die het gezin betaalt, komt daar via de module
@@ -69,6 +72,7 @@ declaration scope TestAlleenstaandeOuder:
 
 scope TestAlleenstaandeOuder:
   definition r equals output of G.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
     -- kinderen: [kind of |2020-05-01|]
   }
@@ -98,11 +102,13 @@ declaration scope TestJongerDanDrie:
 scope TestJongerDanDrie:
   definition zonder_opvang equals
     (output of G.NettoGezin with {
+       -- maand: |2026-06-15|
        -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
        -- kinderen: [kind of |2025-03-10|]
      }).basisbelasting_min_krediet
   definition met_opvang equals
     (output of G.NettoGezin with {
+       -- maand: |2026-06-15|
        -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
        -- kinderen: [(kind of |2025-03-10|)
                        but replace { -- vermindering_kinderopvang: true }]
@@ -126,6 +132,7 @@ declaration scope TestKoppelZonderKinderen:
 
 scope TestKoppelZonderKinderen:
   definition r equals output of G.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: koppel of $40,000, $5,000
     -- kinderen: []
   }
@@ -162,10 +169,12 @@ declaration scope TestValGrootGezin:
 
 scope TestValGrootGezin:
   definition op_de_grens equals output of G.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: koppel of $30,000, $30,000
     -- kinderen: [kind of |2020-05-01|; kind of |2021-05-01|; kind of |2022-05-01|]
   }
   definition erboven equals output of G.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: koppel of $30,010, $30,000
     -- kinderen: [kind of |2020-05-01|; kind of |2021-05-01|; kind of |2022-05-01|]
   }
@@ -205,10 +214,35 @@ declaration scope TestLaagInkomen:
 
 scope TestLaagInkomen:
   definition r equals output of G.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $14,000)
     -- kinderen: [kind of |2023-06-01|]
   }
   assertion (r.belasting = -$960)
   assertion (r.gezinsbijslag_per_jaar = $2,686.32)
   assertion (r.beschikbaar_inkomen = $17,646.32)
+```
+
+## 6. Dezelfde alleenstaande ouder in oktober 2026
+
+Zoals test 1, maar in de standaardmaand oktober 2026. De belasting blijft
+5.784,42 euro. De gezinsbijslag volgt de gepubliceerde bedragen: 30.000 euro
+ligt onder de grens van 42.020,32 euro, dus 190,66 + 76,09 = 266,75 euro per
+maand, 3.201 euro per jaar. Beschikbaar: 30.000 − 5.784,42 + 3.201 =
+27.416,58 euro, 514,68 euro meer dan in juni.
+
+```catala
+#[test]
+declaration scope TestOktober:
+  output r content G.NettoGezin
+
+scope TestOktober:
+  definition r equals output of G.NettoGezin with {
+    -- huishouden: G.Huishouden.AlleenstaandeOuder content (ouder of $30,000)
+    -- kinderen: [kind of |2020-05-01|]
+  }
+  assertion (r.belasting = $5,784.42)
+  assertion (r.gezinsbijslag_per_maand = $266.75)
+  assertion (r.gezinsbijslag_per_jaar = $3,201)
+  assertion (r.beschikbaar_inkomen = $27,416.58)
 ```

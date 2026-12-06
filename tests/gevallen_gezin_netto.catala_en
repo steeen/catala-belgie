@@ -20,6 +20,7 @@ declaration scope GevalGezinNetto01:
 
 scope GevalGezinNetto01:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.AlleenstaandeOuder content (Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2020-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
   }
@@ -43,6 +44,7 @@ declaration scope GevalGezinNetto02:
 
 scope GevalGezinNetto02:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.AlleenstaandeOuder content (Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
   }
@@ -60,6 +62,7 @@ declaration scope GevalGezinNetto03:
 
 scope GevalGezinNetto03:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.AlleenstaandeOuder content (Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: true }]
   }
@@ -77,6 +80,7 @@ declaration scope GevalGezinNetto04:
 
 scope GevalGezinNetto04:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.Koppel content (Gezin_netto.Partners { -- ouder1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $40,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } -- ouder2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $5,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } })
     -- kinderen: []
   }
@@ -97,6 +101,7 @@ declaration scope GevalGezinNetto05:
 
 scope GevalGezinNetto05:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.Koppel content (Gezin_netto.Partners { -- ouder1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } -- ouder2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2020-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }; Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2021-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }; Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2022-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
   }
@@ -117,6 +122,7 @@ declaration scope GevalGezinNetto06:
 
 scope GevalGezinNetto06:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.Koppel content (Gezin_netto.Partners { -- ouder1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,010.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } -- ouder2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false } })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2020-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }; Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2021-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }; Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2022-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
   }
@@ -136,10 +142,31 @@ declaration scope GevalGezinNetto07:
 
 scope GevalGezinNetto07:
   definition r equals output of Gezin_netto.NettoGezin with {
+    -- maand: |2026-06-15|
     -- huishouden: Gezin_netto.Huishouden.AlleenstaandeOuder content (Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $14,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false })
     -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2023-06-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
   }
   assertion (r.belasting = -$960.00)
   assertion (r.gezinsbijslag_per_jaar = $2,686.32)
   assertion (r.beschikbaar_inkomen = $17,646.32)
+```
+
+## Alleenstaande ouder met één kind, oktober 2026
+
+Bron: `tests/test_gezin_netto.catala_en#TestOktober`.
+
+```catala
+#[test]
+declaration scope GevalGezinNetto08:
+  output r content Gezin_netto.NettoGezin
+
+scope GevalGezinNetto08:
+  definition r equals output of Gezin_netto.NettoGezin with {
+    -- huishouden: Gezin_netto.Huishouden.AlleenstaandeOuder content (Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false })
+    -- kinderen: [Gezin_netto.Kind { -- groeipakket: Groeipakket.Kind { -- geboortedatum: |2020-05-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin } -- gehandicapt: false -- vermindering_kinderopvang: false }]
+  }
+  assertion (r.belasting = $5,784.42)
+  assertion (r.gezinsbijslag_per_maand = $266.75)
+  assertion (r.gezinsbijslag_per_jaar = $3,201.00)
+  assertion (r.beschikbaar_inkomen = $27,416.58)
 ```

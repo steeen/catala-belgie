@@ -344,7 +344,7 @@ scope GevalGroeipakket18:
     -- aantal_rechtgevende_kinderen: 1
     -- gezinsinkomen: $80,000.00
   }
-  assertion (r.maandbedrag = $160.00)
+  assertion (r.maandbedrag = $190.66)
 ```
 
 ## Eerste maand na 18 jaar
@@ -382,7 +382,7 @@ scope GevalGroeipakket20:
     -- aantal_rechtgevende_kinderen: 1
     -- gezinsinkomen: $80,000.00
   }
-  assertion (r.maandbedrag = $160.00)
+  assertion (r.maandbedrag = $190.66)
 ```
 
 ## Student, eerste maand na 25 jaar
@@ -420,7 +420,7 @@ scope GevalGroeipakket22:
     -- aantal_rechtgevende_kinderen: 1
     -- gezinsinkomen: $80,000.00
   }
-  assertion (r.maandbedrag = $240.75)
+  assertion (r.maandbedrag = $286.89)
 ```
 
 ## Ondersteuningsbehoefte, eerste maand na 21 jaar
@@ -595,7 +595,7 @@ scope GevalGroeipakket31:
     -- gezinsinkomen: $30,000.00
   }
   assertion (r.aantal_rechtgevende_kinderen = 3)
-  assertion (r.totaal = $761.58)
+  assertion (r.totaal = $907.47)
 ```
 
 ## Interpretatiekeuze bovengrens (BovengrensInbegrepen), gezin met twee kinderen
@@ -793,4 +793,128 @@ scope GevalGroeipakket42:
     -- recht_op_sociale_toeslag_in_juli: true
   }
   assertion (r.bedrag = $17.50)
+```
+
+## Gepubliceerde bedragen op 1 september 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket43:
+  output r content Groeipakket.Bedragen
+
+scope GevalGroeipakket43:
+  definition r equals output of Groeipakket.Bedragen with {
+    -- datum: |2026-09-01|
+  }
+  assertion (r.startbedrag = $1,310.75)
+  assertion (r.basisbedrag = $190.66)
+  assertion (r.wezentoeslag_een_ouder = $152.54)
+  assertion (r.wezentoeslag_geen_ouder = $190.65)
+  assertion (r.pleegzorgtoeslag = $73.63)
+  assertion (r.sociale_toeslag_klein_gezin_laag = $76.09)
+  assertion (r.sociale_toeslag_klein_gezin_midden = $38.53)
+  assertion (r.sociale_toeslag_groot_gezin_laag = $111.83)
+  assertion (r.sociale_toeslag_groot_gezin_midden = $88.01)
+  assertion (r.inkomensgrens_laag = $42,020.32)
+  assertion (r.inkomensgrens_klein_gezin_midden = $49,023.71)
+  assertion (r.inkomensgrens_groot_gezin_midden = $79,041.20)
+  assertion (r.participatietoeslag_0_tot_4 = $23.82)
+  assertion (r.participatietoeslag_4_tot_11 = $41.70)
+  assertion (r.participatietoeslag_11_tot_17 = $59.57)
+  assertion (r.participatietoeslag_17_tot_25 = $71.48)
+```
+
+## Bedragen uit het decreet op 31 augustus 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket44:
+  output r content Groeipakket.Bedragen
+
+scope GevalGroeipakket44:
+  definition r equals output of Groeipakket.Bedragen with {
+    -- datum: |2026-08-31|
+  }
+  assertion (r.basisbedrag = $160.00)
+  assertion (r.inkomensgrens_laag = $31,897.53)
+```
+
+## Halfwees in oktober 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket45:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket45:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-10-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2020-09-01| -- wezenstatuut: Groeipakket.Wezenstatuut.EenOuderOverledenOfAfwezig -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $343.20)
+```
+
+## Klein gezin op de middelste inkomensgrens, oktober 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket46:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket46:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-10-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $49,023.71
+  }
+  assertion (r.maandbedrag = $229.19)
+```
+
+## Klein gezin een cent boven de middelste inkomensgrens, oktober 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket47:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket47:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-10-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $49,023.72
+  }
+  assertion (r.maandbedrag = $190.66)
+```
+
+## Groot gezin op de hoogste inkomensgrens, oktober 2026
+
+Bron: `tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket48:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket48:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-10-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 3
+    -- gezinsinkomen: $79,041.20
+  }
+  assertion (r.maandbedrag = $278.67)
 ```

@@ -1,5 +1,7 @@
 # Groeipakket (Vlaamse gezinsbijslagen), Groeipakketdecreet van 27 april 2018.
-# Niet-geïndexeerde bedragen uit de tekst van het decreet. Bedragen in euro.
+# Tot en met augustus 2026: de niet-geïndexeerde bedragen uit de tekst van het
+# decreet. Vanaf 1 september 2026: de bedragen die de Vlaamse overheid
+# publiceert (vlaanderen.be, "Bedragen en betaaldata"). Bedragen in euro.
 # Een kind zonder opgegeven velden is geen wees, heeft geen specifieke
 # ondersteuningsbehoefte, is niet in een pleeggezin geplaatst, is geen
 # leerling of student en woont volledig in dit gezin.
@@ -210,7 +212,7 @@
 
 - name: Laatste maand voor 18 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
-  law: Groeipakketdecreet art. 8, § 2
+  law: Groeipakketdecreet art. 8, § 2; bedrag sinds 1 september 2026
   period: 2037-05
   calculation: GezinsbijslagKind
   input:
@@ -218,7 +220,7 @@
     kind: {geboortedatum: 2019-05-15}
     aantal_rechtgevende_kinderen: 1
     gezinsinkomen: 80000
-  output: {maandbedrag: 160}
+  output: {maandbedrag: 190.66}
 
 - name: Eerste maand na 18 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
@@ -234,7 +236,7 @@
 
 - name: Student, laatste maand voor 25 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
-  law: Groeipakketdecreet art. 8, § 2
+  law: Groeipakketdecreet art. 8, § 2; bedrag sinds 1 september 2026
   period: 2044-05
   calculation: GezinsbijslagKind
   input:
@@ -242,7 +244,7 @@
     kind: {geboortedatum: 2019-05-15, leerling_student_of_schoolverlater: true}
     aantal_rechtgevende_kinderen: 1
     gezinsinkomen: 80000
-  output: {maandbedrag: 160}
+  output: {maandbedrag: 190.66}
 
 - name: Student, eerste maand na 25 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
@@ -258,7 +260,7 @@
 
 - name: Ondersteuningsbehoefte, laatste maand voor 21 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
-  law: Groeipakketdecreet art. 8, § 2
+  law: Groeipakketdecreet art. 8, § 2; bedragen sinds 1 september 2026
   period: 2040-05
   calculation: GezinsbijslagKind
   input:
@@ -266,7 +268,7 @@
     kind: {geboortedatum: 2019-05-15, ondersteuningsbehoefte: Niveau1}
     aantal_rechtgevende_kinderen: 1
     gezinsinkomen: 80000
-  output: {maandbedrag: 240.75}
+  output: {maandbedrag: 286.89}
 
 - name: Ondersteuningsbehoefte, eerste maand na 21 jaar
   reference: tests/test_groeipakket.catala_en#TestLeeftijd
@@ -372,14 +374,14 @@
 
 - name: Gezin in september, drie kinderen
   reference: tests/test_groeipakket.catala_en#TestGezin
-  law: Groeipakketdecreet art. 8, 13, 18
+  law: Groeipakketdecreet art. 8, 13, 18; bedragen sinds 1 september 2026
   period: 2026-09
   calculation: GezinsbijslagGezin
   input:
     datum: 2026-09-15
     kinderen: *id001
     gezinsinkomen: 30000
-  output: {aantal_rechtgevende_kinderen: 3, totaal: 761.58}
+  output: {aantal_rechtgevende_kinderen: 3, totaal: 907.47}
 
 - name: Interpretatiekeuze bovengrens (BovengrensInbegrepen), gezin met twee kinderen
   reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
@@ -498,3 +500,91 @@
     kind: {geboortedatum: 2021-12-31, huisvesting: GelijkmatigVerdeeld}
     recht_op_sociale_toeslag_in_juli: true
   output: {bedrag: 17.50}
+
+- name: Gepubliceerde bedragen op 1 september 2026
+  description: Uit de tabel "Bedragen en betaaldata" op vlaanderen.be, geldig sinds 1 september 2026.
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 4
+  period: 2026-09
+  calculation: Bedragen
+  input:
+    datum: 2026-09-01
+  output:
+    startbedrag: 1310.75
+    basisbedrag: 190.66
+    wezentoeslag_een_ouder: 152.54
+    wezentoeslag_geen_ouder: 190.65
+    pleegzorgtoeslag: 73.63
+    sociale_toeslag_klein_gezin_laag: 76.09
+    sociale_toeslag_klein_gezin_midden: 38.53
+    sociale_toeslag_groot_gezin_laag: 111.83
+    sociale_toeslag_groot_gezin_midden: 88.01
+    inkomensgrens_laag: 42020.32
+    inkomensgrens_klein_gezin_midden: 49023.71
+    inkomensgrens_groot_gezin_midden: 79041.20
+    participatietoeslag_0_tot_4: 23.82
+    participatietoeslag_4_tot_11: 41.70
+    participatietoeslag_11_tot_17: 59.57
+    participatietoeslag_17_tot_25: 71.48
+
+- name: Bedragen uit het decreet op 31 augustus 2026
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 4, 13, 18
+  period: 2026-08
+  calculation: Bedragen
+  input:
+    datum: 2026-08-31
+  output:
+    basisbedrag: 160
+    inkomensgrens_laag: 31897.53
+
+- name: Halfwees in oktober 2026
+  description: 190,66 + 152,54 = 343,20.
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 13, 15; bedragen sinds 1 september 2026
+  period: 2026-10
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-10-15
+    kind: {geboortedatum: 2020-09-01, wezenstatuut: EenOuderOverledenOfAfwezig}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 343.20}
+
+- name: Klein gezin op de middelste inkomensgrens, oktober 2026
+  description: 190,66 + 38,53 = 229,19.
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 13, 18; bedragen sinds 1 september 2026
+  period: 2026-10
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-10-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 49023.71
+  output: {maandbedrag: 229.19}
+
+- name: Klein gezin een cent boven de middelste inkomensgrens, oktober 2026
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 13, 18; bedragen sinds 1 september 2026
+  period: 2026-10
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-10-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 49023.72
+  output: {maandbedrag: 190.66}
+
+- name: Groot gezin op de hoogste inkomensgrens, oktober 2026
+  description: 190,66 + 88,01 = 278,67.
+  reference: tests/test_groeipakket.catala_en#TestGepubliceerdeBedragen
+  law: Groeipakketdecreet art. 13, 18; bedragen sinds 1 september 2026
+  period: 2026-10
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-10-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 3
+    gezinsinkomen: 79041.20
+  output: {maandbedrag: 278.67}

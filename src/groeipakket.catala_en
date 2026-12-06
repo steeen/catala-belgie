@@ -28,10 +28,11 @@ bekendmaking; alleen het Belgisch Staatsblad heeft officiële waarde.
   de kinderopvangtoeslag en de ondersteuningstoeslag (deel 2 en 3), de
   regels van de Vlaamse Regering over het gezinsinkomen, en de huisvesting
   van meerderjarige kinderen (art. 18, zesde tot achtste lid);
-- **bedragen:** het model rekent met de bedragen zoals ze in de tekst van
-  het decreet staan. Art. 4 koppelt die bedragen aan een index die elk jaar
-  op 1 september wordt toegepast. De geïndexeerde bedragen die Opgroeien
-  publiceert, zitten nog niet in het model (zie de scope `Bedragen`).
+- **bedragen:** art. 4 koppelt de bedragen aan een index die elk jaar op 1
+  september wordt toegepast. Vanaf 1 september 2026 rekent het model met de
+  bedragen die de Vlaamse overheid publiceert; voor eerdere maanden met de
+  bedragen uit de tekst van het decreet (zie de scope `Bedragen` en het
+  einde van dit bestand).
 
 ## Gegevens over het gezin en de kinderen
 
@@ -105,10 +106,11 @@ jaar op 1 september met 2 % verhoogd (met uitzonderingen) en vanaf 2025 elk
 jaar op 1 september aangepast aan de afgevlakte gezondheidsindex, met een
 minimum van 2 %.
 
-Alle bedragen staan daarom in één scope. Nu bevat die de bedragen uit de
-tekst van het decreet. Zodra de officiële geïndexeerde bedragen beschikbaar
-zijn, komen ze erbij als uitzonderingen per periode, zoals de Franse
-module `Bmaf` dat doet voor de base mensuelle des allocations familiales.
+Alle bedragen staan daarom in één scope. Hieronder staan de bedragen uit
+de tekst van het decreet. De gepubliceerde geïndexeerde bedragen komen er
+aan het einde van dit bestand bij als uitzonderingen per periode, zoals de
+Franse module `Bmaf` dat doet voor de base mensuelle des allocations
+familiales.
 
 ```catala-metadata
 declaration scope Bedragen:
@@ -116,6 +118,8 @@ declaration scope Bedragen:
   output startbedrag content money
   output basisbedrag content money
   output pleegzorgtoeslag content money
+  output wezentoeslag_een_ouder content money
+  output wezentoeslag_geen_ouder content money
   output zorgtoeslag content money
     depends on niveau content Ondersteuningsbehoefte
   output sociale_toeslag_klein_gezin_laag content money
@@ -230,6 +234,7 @@ declaration scope Startbedrag:
 
 ```catala
 scope Bedragen:
+  label startbedrag_decreet
   definition startbedrag equals $1,100
 
 scope Startbedrag:
@@ -286,6 +291,7 @@ overgangsregime) is in dit model een assertie: het kind moet na 31 december
 
 ```catala
 scope Bedragen:
+  label basisbedrag_decreet
   definition basisbedrag equals $160
 
 scope GezinsbijslagKind:
@@ -318,10 +324,17 @@ ouder van een rechtgevend kind vastgesteld."
 ```catala
 scope GezinsbijslagKind:
   definition wezentoeslag equals
-    match kind.wezenstatuut with pattern
+    if not rechtgevend then $0
+    else match kind.wezenstatuut with pattern
     -- GeenWees: $0
-    -- EenOuderOverledenOfAfwezig: basisbedrag * 80%
-    -- GeenOuderMeer: basisbedrag * 100%
+    -- EenOuderOverledenOfAfwezig: bedragen.wezentoeslag_een_ouder
+    -- GeenOuderMeer: bedragen.wezentoeslag_geen_ouder
+
+scope Bedragen:
+  label wezentoeslag_een_ouder_decreet
+  definition wezentoeslag_een_ouder equals basisbedrag * 80%
+  label wezentoeslag_geen_ouder_decreet
+  definition wezentoeslag_geen_ouder equals basisbedrag * 100%
 ```
 
 ### Titel 4, hoofdstuk 2: zorgtoeslag voor kinderen met een specifieke ondersteuningsbehoefte
@@ -338,6 +351,7 @@ model.
 
 ```catala
 scope Bedragen:
+  label zorgtoeslag_decreet
   definition zorgtoeslag of niveau equals
     match niveau with pattern
     -- GeenOndersteuningsbehoefte: $0
@@ -368,6 +382,7 @@ euro."
 
 ```catala
 scope Bedragen:
+  label pleegzorgtoeslag_decreet
   definition pleegzorgtoeslag equals $61.79
 
 scope GezinsbijslagKind:
@@ -408,12 +423,19 @@ krijgt het gezinsinkomen als invoer.
 
 ```catala
 scope Bedragen:
+  label sociale_toeslag_klein_gezin_laag_decreet
   definition sociale_toeslag_klein_gezin_laag equals $63.86
+  label sociale_toeslag_klein_gezin_midden_decreet
   definition sociale_toeslag_klein_gezin_midden equals $32.33
+  label sociale_toeslag_groot_gezin_laag_decreet
   definition sociale_toeslag_groot_gezin_laag equals $93.86
+  label sociale_toeslag_groot_gezin_midden_decreet
   definition sociale_toeslag_groot_gezin_midden equals $73.86
+  label inkomensgrens_laag_decreet
   definition inkomensgrens_laag equals $31,897.53
+  label inkomensgrens_klein_gezin_midden_decreet
   definition inkomensgrens_klein_gezin_midden equals $37,213.79
+  label inkomensgrens_groot_gezin_midden_decreet
   definition inkomensgrens_groot_gezin_midden equals $60,000
 
 declaration onder_bovengrens content boolean
@@ -593,9 +615,13 @@ Opmerkingen:
 
 ```catala
 scope Bedragen:
+  label participatietoeslag_0_tot_4_decreet
   definition participatietoeslag_0_tot_4 equals $20
+  label participatietoeslag_4_tot_11_decreet
   definition participatietoeslag_4_tot_11 equals $35
+  label participatietoeslag_11_tot_17_decreet
   definition participatietoeslag_11_tot_17 equals $50
+  label participatietoeslag_17_tot_25_decreet
   definition participatietoeslag_17_tot_25 equals $60
 ```
 
@@ -638,4 +664,137 @@ scope UniverseleParticipatietoeslag:
     -- GelijkmatigVerdeeld: afronden_op_cent of (decimal of volledig_bedrag / 2.0)
     -- NietBepaaldDoorRechtbank:
          afronden_op_cent of (decimal of volledig_bedrag / 2.0)
+```
+
+## Geïndexeerde bedragen vanaf 1 september 2026
+
+De bedragen en inkomensgrenzen hierboven staan in de tekst van het decreet.
+Door de indexering van art. 4, § 1 liggen de uitbetaalde bedragen hoger. De
+Vlaamse overheid publiceert de geldende bedragen op de pagina "Bedragen en
+betaaldata" van het Vlaams Groeipakket
+(<https://www.vlaanderen.be/vlaams-groeipakket/bedragen-en-betaaldata>,
+geraadpleegd op 6 december 2026): "De onderstaande bedragen gelden sinds 1
+september 2026 (uitbetaling vanaf oktober 2026)."
+
+Die bedragen komen hier als uitzonderingen per periode, zoals de Franse
+module `Bmaf` dat doet. Voor eerdere maanden blijven de bedragen uit het
+decreet gelden: de bedragen van september 2025 heb ik niet in een officiële
+bron kunnen nakijken. Het model rekent dus voor januari tot augustus 2026
+nog met te lage bedragen.
+
+Uit de gepubliceerde tabel, voor kinderen geboren sinds 1 januari 2019:
+
+| Bedrag | Decreet | Sinds 1 september 2026 |
+|---|---|---|
+| Startbedrag | 1.100 | 1.310,75 |
+| Basisbedrag | 160 | 190,66 |
+| Wezentoeslag halfwees / wees | 128 / 160 | 152,54 / 190,65 |
+| Zorgtoeslag, zeven niveaus | 80,75 tot 538,36 | 96,23 tot 641,49 |
+| Pleegzorgtoeslag | 61,79 | 73,63 |
+| Sociale toeslag, 1 of 2 kinderen | 63,86 / 32,33 | 76,09 / 38,53 |
+| Sociale toeslag, 3 of meer kinderen | 93,86 / 73,86 | 111,83 / 88,01 |
+| Inkomensgrens laag | 31.897,53 | 42.020,32 |
+| Inkomensgrens midden, 1 of 2 kinderen | 37.213,79 | 49.023,71 |
+| Inkomensgrens midden, 3 of meer kinderen | 60.000 | 79.041,20 |
+| Participatietoeslag (schoolbonus) | 20 / 35 / 50 / 60 | 23,82 / 41,70 / 59,57 / 71,48 |
+
+Drie opmerkingen bij die tabel:
+
+- **De inkomensgrenzen stijgen sneller dan de bedragen.** De bedragen liggen
+  ongeveer 19,2 % boven die van het decreet, de inkomensgrenzen 31,7 %. Het
+  decreet koppelt beide aan dezelfde index (art. 4, § 1), maar de
+  inkomensgrenzen werden apart aangepast; waar dat geregeld is, heb ik niet
+  nagekeken.
+- **De wezentoeslag wijkt een cent af van de tekst.** Art. 15 zegt 80 % en
+  100 % van het basisbedrag; dat zou 152,53 en 190,66 euro geven. De
+  gepubliceerde bedragen zijn 152,54 en 190,65 euro. Vermoedelijk wordt elk
+  bedrag apart geïndexeerd en afgerond. Het model volgt de gepubliceerde
+  bedragen.
+- **De zorgtoeslag** staat in de tabel per aantal punten, met negen rijen
+  maar zeven verschillende bedragen. Het model kent ze in volgorde toe aan de
+  zeven niveaus van art. 16, § 1; elk bedrag is ongeveer 19,2 % hoger dan
+  het overeenkomstige bedrag in het decreet.
+
+De participatietoeslag rekent met 1 januari van het jaar waarvoor ze geldt.
+Ze wordt in augustus betaald, dus vóór de volgende indexering: voor 2027
+gelden de bedragen van september 2026.
+
+```catala
+scope Bedragen:
+  exception startbedrag_decreet
+  definition startbedrag under condition datum >= |2026-09-01|
+  consequence equals $1,310.75
+
+  exception basisbedrag_decreet
+  definition basisbedrag under condition datum >= |2026-09-01|
+  consequence equals $190.66
+
+  exception wezentoeslag_een_ouder_decreet
+  definition wezentoeslag_een_ouder under condition datum >= |2026-09-01|
+  consequence equals $152.54
+
+  exception wezentoeslag_geen_ouder_decreet
+  definition wezentoeslag_geen_ouder under condition datum >= |2026-09-01|
+  consequence equals $190.65
+
+  exception zorgtoeslag_decreet
+  definition zorgtoeslag of niveau under condition datum >= |2026-09-01|
+  consequence equals
+    match niveau with pattern
+    -- GeenOndersteuningsbehoefte: $0
+    -- Niveau1: $96.23
+    -- Niveau2: $128.15
+    -- Niveau3: $299.05
+    -- Niveau4: $493.65
+    -- Niveau5: $561.31
+    -- Niveau6: $601.40
+    -- Niveau7: $641.49
+
+  exception pleegzorgtoeslag_decreet
+  definition pleegzorgtoeslag under condition datum >= |2026-09-01|
+  consequence equals $73.63
+
+  exception sociale_toeslag_klein_gezin_laag_decreet
+  definition sociale_toeslag_klein_gezin_laag under condition datum >= |2026-09-01|
+  consequence equals $76.09
+
+  exception sociale_toeslag_klein_gezin_midden_decreet
+  definition sociale_toeslag_klein_gezin_midden under condition datum >= |2026-09-01|
+  consequence equals $38.53
+
+  exception sociale_toeslag_groot_gezin_laag_decreet
+  definition sociale_toeslag_groot_gezin_laag under condition datum >= |2026-09-01|
+  consequence equals $111.83
+
+  exception sociale_toeslag_groot_gezin_midden_decreet
+  definition sociale_toeslag_groot_gezin_midden under condition datum >= |2026-09-01|
+  consequence equals $88.01
+
+  exception inkomensgrens_laag_decreet
+  definition inkomensgrens_laag under condition datum >= |2026-09-01|
+  consequence equals $42,020.32
+
+  exception inkomensgrens_klein_gezin_midden_decreet
+  definition inkomensgrens_klein_gezin_midden under condition datum >= |2026-09-01|
+  consequence equals $49,023.71
+
+  exception inkomensgrens_groot_gezin_midden_decreet
+  definition inkomensgrens_groot_gezin_midden under condition datum >= |2026-09-01|
+  consequence equals $79,041.20
+
+  exception participatietoeslag_0_tot_4_decreet
+  definition participatietoeslag_0_tot_4 under condition datum >= |2026-09-01|
+  consequence equals $23.82
+
+  exception participatietoeslag_4_tot_11_decreet
+  definition participatietoeslag_4_tot_11 under condition datum >= |2026-09-01|
+  consequence equals $41.70
+
+  exception participatietoeslag_11_tot_17_decreet
+  definition participatietoeslag_11_tot_17 under condition datum >= |2026-09-01|
+  consequence equals $59.57
+
+  exception participatietoeslag_17_tot_25_decreet
+  definition participatietoeslag_17_tot_25 under condition datum >= |2026-09-01|
+  consequence equals $71.48
 ```

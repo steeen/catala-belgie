@@ -15,10 +15,10 @@ zodat de Franse en de Belgische regeling naast elkaar gelegd kunnen worden.
 | Module | Wetgeving | Franse tegenhanger | Tests |
 |---|---|---|---|
 | [`src/personenbelasting_2026.catala_en`](src/personenbelasting_2026.catala_en) | WIB 92 art. 87–88 en 130–134: federale basisbelasting voor alleenstaanden en gehuwden (huwelijksquotiënt, gemeenschappelijke aanslag), met kinderen ten laste en terugbetaalbaar belastingkrediet, inkomstenjaar 2026 / aanslagjaar 2027 | `impot_revenu` | [6](tests/test_personenbelasting_2026.catala_en) + [14 kinderen](tests/test_kinderen_ten_laste.catala_en) + [10 eigenschappen](tests/eigenschappen_personenbelasting.catala_en) + [14 gehuwden](tests/test_gemeenschappelijke_aanslag.catala_en) + [5 eigenschappen gehuwden](tests/eigenschappen_gemeenschappelijke_aanslag.catala_en) |
-| [`src/gezin_netto.catala_en`](src/gezin_netto.catala_en) | Personenbelasting en Groeipakket samen: beschikbaar inkomen van een gezin (alleenstaande ouder of koppel) | — | [5](tests/test_gezin_netto.catala_en) + [1 eigenschap](tests/eigenschappen_gezin_netto.catala_en) |
+| [`src/gezin_netto.catala_en`](src/gezin_netto.catala_en) | Personenbelasting en Groeipakket samen: beschikbaar inkomen van een gezin (alleenstaande ouder of koppel) | — | [6](tests/test_gezin_netto.catala_en) + [1 eigenschap](tests/eigenschappen_gezin_netto.catala_en) |
 | [`src/aanvullende_belastingen.catala_en`](src/aanvullende_belastingen.catala_en) | Art. 5/1, 5/2 en 81quater Bijzondere Financieringswet en art. 465–469 WIB 92: gewestelijke opcentiemen (Vlaams Gewest) en aanvullende gemeentebelasting | — | [1](tests/test_aanvullende_belastingen.catala_en) + [1 eigenschap](tests/test_aanvullende_belastingen.catala_en) |
 | [`src/erfrecht_reserve.catala_en`](src/erfrecht_reserve.catala_en) | BW Boek 4 art. 4.145–4.148: voorbehouden erfdeel (reserve) | `droit_successions` | [4](tests/test_erfrecht_reserve.catala_en) + [4 eigenschappen](tests/eigenschappen_erfrecht.catala_en) |
-| [`src/groeipakket.catala_en`](src/groeipakket.catala_en) | Groeipakketdecreet van 2018, art. 4–22/1: Vlaamse gezinsbijslagen (startbedrag, basisbedrag, zorgtoeslagen, sociale toeslag, universele participatietoeslagen) | `allocations_familiales` | [9](tests/test_groeipakket.catala_en) + [5 eigenschappen](tests/eigenschappen_groeipakket.catala_en) |
+| [`src/groeipakket.catala_en`](src/groeipakket.catala_en) | Groeipakketdecreet van 2018, art. 4–22/1: Vlaamse gezinsbijslagen (startbedrag, basisbedrag, zorgtoeslagen, sociale toeslag, universele participatietoeslagen) | `allocations_familiales` | [10](tests/test_groeipakket.catala_en) + [5 eigenschappen](tests/eigenschappen_groeipakket.catala_en) |
 
 De mappen volgen de aanbevolen projectstructuur uit het
 [Catala Book](https://book.catala-lang.org/en/3-1-directory-config.html):
@@ -61,10 +61,14 @@ en een `clerk.toml` die beide samenbrengt.
   art. 4, § 2. Niet in het model: woonplaats en verblijf (art. 8, § 1),
   samenloop met buitenlandse bijslagen, selectieve participatietoeslagen,
   kinderopvang- en ondersteuningstoeslag, en de regels van de Vlaamse
-  Regering over het gezinsinkomen. **Let op:** het model rekent met de
-  bedragen uit de tekst van het decreet. Die worden volgens art. 4 elk jaar
-  op 1 september geïndexeerd; de geïndexeerde bedragen van Opgroeien zitten
-  nog niet in het model.
+  Regering over het gezinsinkomen. **Bedragen:** vanaf 1 september 2026
+  rekent het model met de geïndexeerde bedragen en inkomensgrenzen die de
+  Vlaamse overheid publiceert ("Bedragen en betaaldata" op vlaanderen.be).
+  Voor januari tot augustus 2026 gebruikt het nog de bedragen uit de tekst
+  van het decreet; de bedragen van september 2025 kon ik niet in een
+  officiële bron nakijken. Opvallend: de inkomensgrenzen liggen 31,7 % boven
+  die van het decreet, de bedragen 19,2 %, en de wezentoeslag wijkt een cent
+  af van "80 % en 100 % van het basisbedrag" (art. 15).
 - **Opcentiemen en gemeentebelasting:** vanaf de belasting Staat: de
   gereduceerde belasting Staat (autonomiefactor 24,957 %), de gewestelijke
   opcentiemen daarop (33,257 % volgens art. 81quater BFW), en de aanvullende
@@ -89,7 +93,8 @@ en een `clerk.toml` die beide samenbrengt.
 
 ### Wat de combinatie laat zien: vallen in de gezinsbijslag
 
-Een eigenschapstest controleert voor vier gezinstypes, van 0 tot 80.000 euro
+Een eigenschapstest controleert voor vier gezinstypes, met de bedragen van
+oktober 2026, van 0 tot 80.000 euro
 in stappen van 100 euro, dat het beschikbaar inkomen bij elke stap met
 minstens 46,40 euro stijgt. Die ondergrens volgt uit het hoogste tarief van
 50 % met 7 % gemeentebelasting erbovenop (53,5 %), met tien cent marge voor
@@ -99,24 +104,26 @@ het gezin 100 euro meer verdient:
 
 | Gezin | Grens (gezinsinkomen) | Verschil bij 100 euro meer |
 |---|---|---|
-| Alleenstaande ouder, 1 kind | 31.897,53 | −326,51 |
-| | 37.213,79 | −336,11 |
-| Alleenstaande ouder, 3 kinderen | 31.897,53 | −668,15 |
-| | 60.000 | −2.612,47 |
-| Koppel, 2 kinderen, één inkomen | 31.897,53 | −699,52 |
-| | 37.213,79 | −718,72 |
-| Koppel, 3 kinderen (één gehandicapt), partner verdient 15.000 | 31.897,53 | −620,00 |
-| | 60.000 | −2.605,50 |
+| Alleenstaande ouder, 1 kind | 42.020,32 | −398,87 |
+| | 49.023,71 | −410,51 |
+| Alleenstaande ouder, 3 kinderen | 42.020,32 | −805,67 |
+| | 79.041,20 | −3.121,86 |
+| Koppel, 2 kinderen, één inkomen | 42.020,32 | −849,58 |
+| | 49.023,71 | −872,88 |
+| Koppel, 3 kinderen (één gehandicapt), partner verdient 15.000 | 42.020,32 | −764,02 |
+| | 79.041,20 | −3.118,65 |
 
-Een koppel met drie kinderen en precies 60.000 euro gezinsinkomen verliest
-2.653,79 euro per jaar als het tien euro meer verdient (test 4, met de hand
-nagerekend). Om dat goed te maken, moet het 5.129 euro meer verdienen
-(volgens het model: 65.129 euro gezinsinkomen).
+Een koppel met drie kinderen en precies 79.041,20 euro gezinsinkomen
+verliest 3.163,17 euro per jaar als het tien euro meer verdient: 3 × 88,01 ×
+12 = 3.168,36 euro sociale toeslag valt weg, en de belasting stijgt met 5,19
+euro. Om dat goed te maken, moet het 6.581 euro meer verdienen (volgens het
+model: 85.622 euro gezinsinkomen). Met de bedragen uit het decreet lag die
+val bij 60.000 euro en kostte ze 2.653,79 euro (test 4, met de hand
+nagerekend).
 Er zijn geen andere plaatsen waar meer verdienen zo weinig oplevert; de
 belasting zelf blijft overal onder 53,5 %.
 
-Kanttekeningen: het model rekent met de niet-geïndexeerde bedragen, met het
-inkomen van hetzelfde jaar en met 7 % gemeentebelasting, en het laat sociale
+Kanttekeningen: het model rekent met het inkomen van hetzelfde jaar en met 7 % gemeentebelasting, en het laat sociale
 bijdragen weg. De vallen zelf volgen rechtstreeks uit de tekst van
 art. 18: een vast bedrag dat wegvalt boven een grens, zonder afbouw.
 
@@ -177,6 +184,10 @@ Voor de opcentiemen en de gemeentebelasting zijn het er acht (een andere
 autonomiefactor, de opcentiemen op drie in plaats van vijf decimalen, de
 gemeentebelasting op de gereduceerde belasting Staat, het krediet vergeten
 of vóór de gemeentebelasting aftrekken, ...); alle acht worden gevangen.
+Voor de geïndexeerde Groeipakket-bedragen zijn het er zes (de nieuwe bedragen
+pas vanaf 2 september, de wezentoeslag als 80 % van het basisbedrag, twee
+niveaus van de zorgtoeslag verwisseld, een inkomensgrens een cent lager,
+...); alle zes worden gevangen.
 
 Een eigenschapstest ving ook een fout in mijn eigen bewering: dat
 federaal plus gewestelijk "op een cent na" gelijk is aan de belasting Staat.
@@ -249,8 +260,8 @@ clerk run tests/test_erfrecht_reserve.catala_en --scope=TestDrieKinderen
 
 ## Plannen
 
-- De geïndexeerde bedragen van het Groeipakket toevoegen, per periode,
-  zoals de Franse module `Bmaf`.
+- De Groeipakket-bedragen van september 2025 (geldig tot augustus 2026)
+  toevoegen zodra ze in een officiële bron na te kijken zijn.
 - Meer Belgische tegenhangers van de Franse voorbeelden: minimumloon (GGMMI)
   en huurpremie.
 - Dezelfde regels in [OpenFisca](https://openfisca.org) uitwerken en de

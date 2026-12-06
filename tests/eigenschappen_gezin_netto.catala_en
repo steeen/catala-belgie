@@ -10,8 +10,8 @@
 
 Voor vier gezinstypes en beroepsinkomsten van ouder 1 van 0 tot 80.000 euro
 in stappen van 100 euro: zolang de stap geen inkomensgrens van art. 18
-Groeipakketdecreet overschrijdt (31.897,53, 37.213,79 en 60.000 euro
-gezinsinkomen), stijgt het beschikbaar inkomen met minstens 46,40 euro.
+Groeipakketdecreet overschrijdt (in oktober 2026: 42.020,32, 49.023,71 en
+79.041,20 euro gezinsinkomen), stijgt het beschikbaar inkomen met minstens 46,40 euro.
 
 Die ondergrens volgt uit het hoogste tarief van 50 % in art. 130, verhoogd
 met 7 % gemeentebelasting: 50 % × 1,07 = 53,5 %. De gewestelijke opcentiemen
@@ -63,7 +63,7 @@ declaration gezinnen content list of Testgezin equals
                                 but replace { -- gehandicapt: true }] } ]
 
 declaration grenzen content list of money equals
-  [$31,897.53; $37,213.79; $60,000]
+  [$42,020.32; $49,023.71; $79,041.20]
 
 declaration rooster content list of money equals
   map each i among List.sequence of 0, 801 to $100 * (decimal of i)

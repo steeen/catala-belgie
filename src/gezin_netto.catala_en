@@ -37,9 +37,12 @@ ook niet in. Daarnaast:
   Belastingverminderingen en sociale bijdragen ontbreken. Het percentage
   van de gemeentebelasting is standaard 7 %.
 - **Gezinsbijslag.** Basisbedrag, toeslagen en sociale toeslag voor één
-  representatieve maand (standaard juni 2026), maal twaalf. Startbedragen en
-  participatietoeslagen tellen niet mee. De bedragen zijn de
-  niet-geïndexeerde bedragen uit het decreet.
+  representatieve maand (standaard oktober 2026), maal twaalf. Startbedragen
+  en participatietoeslagen tellen niet mee. In oktober 2026 gelden de
+  geïndexeerde bedragen die de Vlaamse overheid sinds 1 september 2026
+  publiceert; met `-- maand: ...` kan een andere maand gekozen worden (vóór
+  september 2026 rekent het Groeipakket-model met de bedragen uit het
+  decreet).
 - **Kinderen.** Alle kinderen in het Groeipakket zijn ook ten laste voor de
   personenbelasting.
 
@@ -96,7 +99,7 @@ verwanten (art. 133, tweede lid).
 
 ```catala
 scope NettoGezin:
-  definition maand equals |2026-06-15|
+  definition maand equals |2026-10-15|
   definition gezin_enkel_met_verwanten equals true
   definition percentage_gemeentebelasting equals 0.07
 

@@ -1,5 +1,7 @@
 # Beschikbaar inkomen van een gezin: personenbelasting, opcentiemen,
 # gemeentebelasting (standaard 7 %) en Groeipakket samen. Bedragen in euro.
+# De meeste gevallen rekenen met juni 2026 (niet-geïndexeerde bedragen van het
+# Groeipakket); zonder "maand" geldt oktober 2026.
 # Een kind heeft in "groeipakket" de gegevens voor de gezinsbijslag (zie
 # groeipakket.yaml); zonder andere velden is het niet gehandicapt en wordt
 # geen vermindering voor kinderopvang gevraagd. Een ouder zonder opgegeven
@@ -10,6 +12,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       AlleenstaandeOuder: {beroepsinkomsten: 30000}
     kinderen:
@@ -29,6 +32,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       AlleenstaandeOuder: {beroepsinkomsten: 30000}
     kinderen:
@@ -42,6 +46,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       AlleenstaandeOuder: {beroepsinkomsten: 30000}
     kinderen:
@@ -55,6 +60,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       Koppel:
         ouder1: {beroepsinkomsten: 40000}
@@ -75,6 +81,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       Koppel:
         ouder1: {beroepsinkomsten: 30000}
@@ -95,6 +102,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       Koppel:
         ouder1: {beroepsinkomsten: 30010}
@@ -113,6 +121,7 @@
   period: 2026
   calculation: NettoGezin
   input:
+    maand: 2026-06-15
     huishouden:
       AlleenstaandeOuder: {beroepsinkomsten: 14000}
     kinderen:
@@ -121,3 +130,19 @@
     belasting: -960
     gezinsbijslag_per_jaar: 2686.32
     beschikbaar_inkomen: 17646.32
+
+- name: Alleenstaande ouder met één kind, oktober 2026
+  description: 190,66 + 76,09 = 266,75 euro per maand; 30.000 − 5.784,42 + 3.201 = 27.416,58.
+  reference: tests/test_gezin_netto.catala_en#TestOktober
+  period: 2026-10
+  calculation: NettoGezin
+  input:
+    huishouden:
+      AlleenstaandeOuder: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2020-05-01}
+  output:
+    belasting: 5784.42
+    gezinsbijslag_per_maand: 266.75
+    gezinsbijslag_per_jaar: 3201
+    beschikbaar_inkomen: 27416.58

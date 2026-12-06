@@ -2,9 +2,12 @@
 
 # Tests voor het Groeipakket
 
-Alle verwachte bedragen zijn met de hand berekend uit de tekst van het
-decreet (niet-geïndexeerde bedragen). Ze controleren dus de logica van het
-model, niet de bedragen die Opgroeien vandaag uitbetaalt.
+Alle verwachte bedragen zijn met de hand berekend. Voor maanden vóór
+september 2026 rekent het model met de bedragen uit de tekst van het decreet
+(niet-geïndexeerd); die tests controleren dus de logica van het model. Vanaf
+september 2026 gelden de bedragen die de Vlaamse overheid publiceert (zie
+het einde van `src/groeipakket.catala_en`). De laatste test hieronder
+controleert die bedragen apart.
 
 Hulpfunctie: een kind zonder toeslagen, dat volledig in dit gezin woont.
 
@@ -217,6 +220,11 @@ en met mei 2037, niet meer in juni 2037. Als student blijft het rechtgevend
 tot en met mei 2044 (25 jaar). Met een specifieke ondersteuningsbehoefte tot
 en met mei 2040 (21 jaar), en dan met de zorgtoeslag erbij.
 
+Die maanden liggen na september 2026, dus met de gepubliceerde bedragen:
+basisbedrag 190,66 euro, plus 96,23 euro zorgtoeslag op niveau 1 (samen
+286,89 euro). Een inkomen van 80.000 euro geeft geen sociale toeslag, ook
+niet boven de nieuwe grens van 79.041,20 euro.
+
 Een kind dat nog niet geboren is, geeft geen recht. Vanaf de maand van de
 geboorte wel, ook als de geboorte pas laat in de maand valt.
 
@@ -271,11 +279,11 @@ scope TestLeeftijd:
     maandbedrag of (kind of |2026-07-20|), |2026-06-30|, 1, $30,000
   definition maand_van_geboorte equals
     maandbedrag of (kind of |2026-07-20|), |2026-07-01|, 1, $30,000
-  assertion (mei_2037 = $160)
+  assertion (mei_2037 = $190.66)
   assertion (juni_2037 = $0)
-  assertion (student_mei_2044 = $160)
+  assertion (student_mei_2044 = $190.66)
   assertion (student_juni_2044 = $0)
-  assertion (ondersteuning_mei_2040 = $240.75)
+  assertion (ondersteuning_mei_2040 = $286.89)
   assertion (ondersteuning_juni_2040 = $0)
   assertion (voor_geboorte = $0)
   assertion (maand_van_geboorte = $223.86)
@@ -286,7 +294,9 @@ scope TestLeeftijd:
 Drie kinderen, van wie één pas in augustus 2026 geboren wordt. In juni 2026
 zijn er dus twee rechtgevende kinderen: het gezin krijgt de bedragen voor een
 klein gezin. Bij 30.000 euro is dat 2 × 223,86 = 447,72 euro. In september
-2026 zijn er drie rechtgevende kinderen: 3 × 253,86 = 761,58 euro.
+2026 zijn er drie rechtgevende kinderen, en gelden de gepubliceerde
+bedragen: 30.000 euro ligt onder de grens van 42.020,32 euro, dus 3 ×
+(190,66 + 111,83) = 907,47 euro.
 
 ```catala
 #[test]
@@ -313,7 +323,7 @@ scope TestGezin:
   assertion (juni.aantal_rechtgevende_kinderen = 2)
   assertion (juni.totaal = $447.72)
   assertion (september.aantal_rechtgevende_kinderen = 3)
-  assertion (september.totaal = $761.58)
+  assertion (september.totaal = $907.47)
 ```
 
 ## Startbedrag (art. 9 en 11)
@@ -440,4 +450,87 @@ scope TestLezingBovengrens:
   assertion (groot_uitgesloten = $160)
   assertion ((gezin of GP.LezingBovengrens.BovengrensInbegrepen) = $384.66)
   assertion ((gezin of GP.LezingBovengrens.BovengrensUitgesloten) = $320)
+```
+
+## Gepubliceerde bedragen vanaf 1 september 2026
+
+De verwachte bedragen komen rechtstreeks uit de tabel op de pagina
+"Bedragen en betaaldata" van het Vlaams Groeipakket (vlaanderen.be,
+geraadpleegd op 6 december 2026), niet uit het model. Op 31 augustus 2026
+gelden nog de bedragen uit het decreet, op 1 september de nieuwe.
+
+Daarna drie volledige maandbedragen in oktober 2026, met de hand
+opgeteld:
+
+- halfwees, 80.000 euro gezinsinkomen: 190,66 + 152,54 = 343,20 euro;
+- klein gezin op de middelste grens van 49.023,71 euro: 190,66 + 38,53 =
+  229,19 euro, en een cent erboven alleen het basisbedrag;
+- groot gezin op de grens van 79.041,20 euro: 190,66 + 88,01 = 278,67 euro.
+
+```catala
+#[test]
+declaration scope TestGepubliceerdeBedragen:
+  internal maandbedrag content money
+    depends on k content GP.Kind, aantal content integer, inkomen content money
+  output augustus content GP.Bedragen
+  output september content GP.Bedragen
+  output halfwees content money
+  output klein_op_grens content money
+  output klein_boven_grens content money
+  output groot_op_grens content money
+
+scope TestGepubliceerdeBedragen:
+  definition augustus equals output of GP.Bedragen with { -- datum: |2026-08-31| }
+  definition september equals output of GP.Bedragen with { -- datum: |2026-09-01| }
+
+  assertion (augustus.basisbedrag = $160)
+  assertion (augustus.inkomensgrens_laag = $31,897.53)
+
+  assertion (september.startbedrag = $1,310.75)
+  assertion (september.basisbedrag = $190.66)
+  assertion (september.wezentoeslag_een_ouder = $152.54)
+  assertion (september.wezentoeslag_geen_ouder = $190.65)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau1 = $96.23)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau2 = $128.15)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau3 = $299.05)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau4 = $493.65)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau5 = $561.31)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau6 = $601.40)
+  assertion (september.zorgtoeslag of GP.Ondersteuningsbehoefte.Niveau7 = $641.49)
+  assertion (september.pleegzorgtoeslag = $73.63)
+  assertion (september.sociale_toeslag_klein_gezin_laag = $76.09)
+  assertion (september.sociale_toeslag_klein_gezin_midden = $38.53)
+  assertion (september.sociale_toeslag_groot_gezin_laag = $111.83)
+  assertion (september.sociale_toeslag_groot_gezin_midden = $88.01)
+  assertion (september.inkomensgrens_laag = $42,020.32)
+  assertion (september.inkomensgrens_klein_gezin_midden = $49,023.71)
+  assertion (september.inkomensgrens_groot_gezin_midden = $79,041.20)
+  assertion (september.participatietoeslag_0_tot_4 = $23.82)
+  assertion (september.participatietoeslag_4_tot_11 = $41.70)
+  assertion (september.participatietoeslag_11_tot_17 = $59.57)
+  assertion (september.participatietoeslag_17_tot_25 = $71.48)
+
+  definition maandbedrag of k, aantal, inkomen equals
+    (output of GP.GezinsbijslagKind with {
+       -- datum: |2026-10-15|
+       -- kind: k
+       -- aantal_rechtgevende_kinderen: aantal
+       -- gezinsinkomen: inkomen
+     }).maandbedrag
+  definition halfwees equals
+    maandbedrag of
+      ((kind of |2020-09-01|) but replace {
+         -- wezenstatuut: GP.Wezenstatuut.EenOuderOverledenOfAfwezig }),
+      1, $80,000
+  definition klein_op_grens equals
+    maandbedrag of (kind of |2025-03-10|), 2, $49,023.71
+  definition klein_boven_grens equals
+    maandbedrag of (kind of |2025-03-10|), 2, $49,023.72
+  definition groot_op_grens equals
+    maandbedrag of (kind of |2025-03-10|), 3, $79,041.20
+
+  assertion (halfwees = $343.20)
+  assertion (klein_op_grens = $229.19)
+  assertion (klein_boven_grens = $190.66)
+  assertion (groot_op_grens = $278.67)
 ```
