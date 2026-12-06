@@ -1,0 +1,12 @@
+description: Barema voor de belasting op de belastingvrije som, art. 134, § 1 WIB 92 (inkomsten 2026)
+brackets:
+  - threshold: {values: {2026-01-01: 0}}
+    rate: {values: {2026-01-01: 0.25}}
+  - threshold: {values: {2026-01-01: 11750}}
+    rate: {values: {2026-01-01: 0.30}}
+  - threshold: {values: {2026-01-01: 16720}}
+    rate: {values: {2026-01-01: 0.40}}
+  - threshold: {values: {2026-01-01: 27860}}
+    rate: {values: {2026-01-01: 0.45}}
+  - threshold: {values: {2026-01-01: 51070}}
+    rate: {values: {2026-01-01: 0.50}}
