@@ -1,0 +1,228 @@
+# Gemeenschappelijke aanslag van echtgenoten of wettelijk samenwonenden
+# (WIB 92 art. 87, 88, 130–134), inkomsten 2026. Bedragen in euro.
+# Een echtgenoot zonder opgegeven velden heeft 0 euro inkomen en is jonger
+# dan 66; een kind zonder opgegeven velden is niet gehandicapt en niet
+# jonger dan drie.
+
+- name: Eén verdiener
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestEenVerdiener
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000}
+    echtgenoot2: {}
+  output:
+    toegerekend_aan_echtgenoot2: 11780
+    toegerekend_aan_echtgenoot1: 0
+    zonder_huwelijksquotient.totale_belasting: 16482.50
+    huwelijksquotient_toegepast: true
+    uitkomst.echtgenoot1.basisbelasting: 14828
+    uitkomst.echtgenoot2.basisbelasting: 57.50
+    totale_belasting: 14885.50
+
+- name: Eén verdiener, beiden 66
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestEenVerdiener66
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000, minstens_66_op_1_januari: true}
+    echtgenoot2: {minstens_66_op_1_januari: true}
+  output:
+    maximum_huwelijksquotient: 12790
+    toegerekend_aan_echtgenoot2: 12790
+    totale_belasting: 14683.50
+
+- name: Eén verdiener, één echtgenoot 66
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestEenEchtgenoot66
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000, minstens_66_op_1_januari: true}
+    echtgenoot2: {}
+  output:
+    maximum_huwelijksquotient: 11780
+    totale_belasting: 14885.50
+
+- name: Twee verdieners
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestTweeVerdieners
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 40000}
+    echtgenoot2: {beroepsinkomsten: 5000}
+  output:
+    toegerekend_aan_echtgenoot2: 8500
+    zonder_huwelijksquotient.totale_belasting: 9036
+    totale_belasting: 7791.50
+
+- name: Geen huwelijksquotiënt
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestGeenQuotient
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 30000}
+    echtgenoot2: {beroepsinkomsten: 20000}
+  output:
+    toegerekend_aan_echtgenoot1: 0
+    toegerekend_aan_echtgenoot2: 0
+    huwelijksquotient_toegepast: false
+    totale_belasting: 9233.50
+
+- name: Kinderen bij de hoogste verdiener
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestKinderen
+  law: WIB 92 art. 134, § 4
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 50000}
+    echtgenoot2: {}
+    kinderen: [{}, {}]
+  output:
+    uitkomst.toeslagen_bij_echtgenoot1: true
+    uitkomst.echtgenoot1.belastingvrije_som: 16680
+    uitkomst.echtgenoot1.basisbelasting: 8799
+    totale_belasting: 8856.50
+
+- name: Gezamenlijk maximum voor het krediet
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestKredietMaximum
+  law: WIB 92 art. 134, § 4, 6°
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 12000}
+    echtgenoot2: {}
+    kinderen: [{}, {}, {}]
+  output:
+    uitkomst.echtgenoot1.basisbelasting: 0
+    uitkomst.echtgenoot2.basisbelasting: 0
+    met_huwelijksquotient.echtgenoot1.deel_kinderen: 3576.50
+    totale_belasting: -1650
+
+- name: Andere inkomsten
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestAndereInkomsten
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 30000}
+    echtgenoot2: {andere_inkomsten: 10000}
+  output:
+    toegerekend_aan_echtgenoot2: 9000
+    zonder_huwelijksquotient.totale_belasting: 6174
+    totale_belasting: 5209
+
+- name: Huwelijksquotiënt niet toegepast omdat het nadelig is
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestQuotientNietToegepast
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 10000}
+    echtgenoot2: {}
+    kinderen: [{}]
+  output:
+    toegerekend_aan_echtgenoot2: 3000
+    met_huwelijksquotient.totale_belasting: -532.50
+    huwelijksquotient_toegepast: false
+    totale_belasting: -550
+
+- name: Overdracht van de belastingvrije som (art. 134, § 4, 4°)
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestOverdrachtVierde
+  law: WIB 92 art. 134, § 4
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {andere_inkomsten: 20000}
+    echtgenoot2: {andere_inkomsten: 5000}
+    kinderen: [{}]
+  output:
+    uitkomst.echtgenoot1.belastingvrije_som: 20230
+    uitkomst.echtgenoot1.belastingkrediet: 340.50
+    totale_belasting: -340.50
+
+- name: Overdracht van de belastingvrije som (art. 134, § 4, 3°)
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestOverdrachtDerde
+  law: WIB 92 art. 134, § 4
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 20000}
+    echtgenoot2: {beroepsinkomsten: 13000}
+    kinderen: [{}, {}, {}]
+  output:
+    huwelijksquotient_toegepast: false
+    uitkomst.echtgenoot2.belastingvrije_som: 13000
+    uitkomst.echtgenoot2.belastingkrediet: 0
+    totale_belasting: -864.50
+
+- name: Toeslagen bij de laagste verdiener (derde lid)
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestDerdeLid
+  law: WIB 92 art. 134, § 4, derde lid
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 25000}
+    echtgenoot2: {beroepsinkomsten: 18000}
+    kinderen: [{}, {}, {}, {}, {}]
+  output:
+    uitkomst.toeslagen_bij_echtgenoot1: false
+    uitkomst.echtgenoot2.deel_kinderen: 2520.50
+    uitkomst.echtgenoot1.deel_kinderen: 248.50
+    uitkomst.echtgenoot2.belastingkrediet: 2503.21
+    uitkomst.echtgenoot1.belastingkrediet: 246.79
+    totale_belasting: -2750
+
+- name: Gelijke uitkomst bij omgekeerde echtgenoten
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestGelijkeUitkomst
+  law: WIB 92 art. 134, § 4
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {}
+    echtgenoot2: {beroepsinkomsten: 50000}
+    kinderen: [{}, {}]
+  output:
+    zonder_huwelijksquotient.totale_belasting: 9465.50
+    zonder_huwelijksquotient.toeslagen_bij_echtgenoot1: false
+    totale_belasting: 8856.50
+
+- name: Interpretatiekeuze art. 88, standaardlezing
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88
+  law: WIB 92 art. 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000}
+    echtgenoot2: {beroepsinkomsten: 2000}
+    lezing_art_88: MaximumOpToegerekendDeel
+  output:
+    toegerekend_aan_echtgenoot2: 11780
+
+- name: Interpretatiekeuze art. 88, letterlijke lezing
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88
+  law: WIB 92 art. 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000}
+    echtgenoot2: {beroepsinkomsten: 2000}
+    lezing_art_88: MaximumOpSom
+  output:
+    toegerekend_aan_echtgenoot2: 9780
+
+- name: Interpretatiekeuze art. 88, letterlijke lezing zonder eigen inkomen
+  reference: tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88
+  law: WIB 92 art. 87, 88
+  period: 2026
+  calculation: GemeenschappelijkeAanslag
+  input:
+    echtgenoot1: {beroepsinkomsten: 60000}
+    echtgenoot2: {}
+    lezing_art_88: MaximumOpSom
+  output:
+    toegerekend_aan_echtgenoot2: 11780

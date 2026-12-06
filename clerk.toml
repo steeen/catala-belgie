@@ -4,19 +4,19 @@ include_dirs = [ "src", "tests" ]
 [[target]]
 name    = "personenbelasting"
 modules = [ "Personenbelasting_2026" ]
-tests   = [ "tests/test_personenbelasting_2026.catala_en", "tests/test_kinderen_ten_laste.catala_en", "tests/eigenschappen_personenbelasting.catala_en", "tests/test_gemeenschappelijke_aanslag.catala_en", "tests/eigenschappen_gemeenschappelijke_aanslag.catala_en" ]
+tests   = [ "tests/test_personenbelasting_2026.catala_en", "tests/test_kinderen_ten_laste.catala_en", "tests/eigenschappen_personenbelasting.catala_en", "tests/test_gemeenschappelijke_aanslag.catala_en", "tests/eigenschappen_gemeenschappelijke_aanslag.catala_en", "tests/gevallen_personenbelasting.catala_en", "tests/gevallen_gemeenschappelijke_aanslag.catala_en" ]
 
 [[target]]
 name    = "erfrecht"
 modules = [ "Erfrecht_reserve" ]
-tests   = [ "tests/test_erfrecht_reserve.catala_en", "tests/eigenschappen_erfrecht.catala_en" ]
+tests   = [ "tests/test_erfrecht_reserve.catala_en", "tests/eigenschappen_erfrecht.catala_en", "tests/gevallen_erfrecht.catala_en" ]
 
 [[target]]
 name    = "groeipakket"
 modules = [ "Groeipakket" ]
-tests   = [ "tests/test_groeipakket.catala_en", "tests/eigenschappen_groeipakket.catala_en" ]
+tests   = [ "tests/test_groeipakket.catala_en", "tests/eigenschappen_groeipakket.catala_en", "tests/gevallen_groeipakket.catala_en" ]
 
 [[target]]
 name    = "gezin_netto"
 modules = [ "Gezin_netto", "Aanvullende_belastingen" ]
-tests   = [ "tests/test_gezin_netto.catala_en", "tests/eigenschappen_gezin_netto.catala_en", "tests/test_aanvullende_belastingen.catala_en" ]
+tests   = [ "tests/test_gezin_netto.catala_en", "tests/eigenschappen_gezin_netto.catala_en", "tests/test_aanvullende_belastingen.catala_en", "tests/gevallen_aanvullende_belastingen.catala_en", "tests/gevallen_gezin_netto.catala_en" ]

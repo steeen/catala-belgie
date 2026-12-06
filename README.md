@@ -149,6 +149,14 @@ programma of een andere module kiezen.
   beschikbaar deel is altijd de hele rekenboedel, enzovoort. Bij een fout
   toont de test welke invoer de regel breekt.
 
+De voorbeeldtests staan ook als **neutrale testgevallen** in
+[`tests/gevallen/`](tests/gevallen/): 100 gevallen in YAML, met invoer en
+verwachte uitvoer, in een vorm die dicht bij het testformaat van OpenFisca
+ligt. Een andere implementatie van dezelfde regels kan ze inlezen zonder
+Catala te kennen. Om te voorkomen dat de YAML en de modellen uit elkaar
+lopen, zet `tools/gevallen.py` elk YAML-bestand om naar een Catala-test die
+`clerk test` meedraait. De types haalt het script uit de Catala-declaraties.
+
 Om te controleren dat de tests echt fouten vangen, zijn er bewust fouten in
 de modellen ingebouwd: eerst negen (een verkeerd tarief, een verschoven
 schijfgrens, de Franse reserveregel, ...), daarna twaalf in het deel over
@@ -215,6 +223,13 @@ Wettekst en code naast elkaar bekijken (schrijft `weergave/index.html`):
 python tools/naast_elkaar.py
 ```
 
+Na een wijziging in `tests/gevallen/*.yaml` de Catala-tests opnieuw maken
+(vereist PyYAML):
+
+```sh
+python3 tools/gevallen.py
+```
+
 Eén scope uitvoeren, bijvoorbeeld:
 
 ```sh
@@ -239,7 +254,8 @@ clerk run tests/test_erfrecht_reserve.catala_en --scope=TestDrieKinderen
 - Meer Belgische tegenhangers van de Franse voorbeelden: minimumloon (GGMMI)
   en huurpremie.
 - Dezelfde regels in [OpenFisca](https://openfisca.org) uitwerken en de
-  uitkomsten van beide implementaties tegen elkaar testen.
+  uitkomsten van beide implementaties tegen elkaar testen, met de neutrale
+  testgevallen in `tests/gevallen/` als gemeenschappelijke basis.
 
 Opmerkingen en correcties zijn welkom via een issue.
 

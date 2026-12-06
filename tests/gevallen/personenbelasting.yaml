@@ -1,0 +1,352 @@
+# Personenbelasting, alleen belast (WIB 92 art. 130–134), inkomsten 2026.
+# Bedragen in euro. Zie tests/gevallen/README.md voor het formaat.
+
+- name: Laag inkomen, geen belasting
+  reference: tests/test_personenbelasting_2026.catala_en#TestLaagInkomen
+  law: WIB 92 art. 130, 131, 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 10000
+  output:
+    basisbelasting: 0
+
+- name: Middeninkomen
+  description: 9.296 + 45 % × 490 − 2.887,50 = 6.629.
+  reference: tests/test_personenbelasting_2026.catala_en#TestMiddenInkomen
+  law: WIB 92 art. 130, 131, 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 30000
+  output:
+    basisbelasting: 6629
+
+- name: Hoog inkomen
+  description: 18.998 + 50 % × 8.930 − 2.887,50 = 20.575,50.
+  reference: tests/test_personenbelasting_2026.catala_en#TestHoogInkomen
+  law: WIB 92 art. 130, 131, 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 60000
+  output:
+    basisbelasting: 20575.50
+
+- name: Numb3rs, 38.000 euro
+  description: Onafhankelijke bron, Numb3rs "Belastingschijven 2026".
+  reference: tests/test_personenbelasting_2026.catala_en#TestNumb3rs38000
+  law: WIB 92 art. 130, 131, 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 38000
+  output:
+    belasting_volgens_schijven: 13116.50
+    basisbelasting: 10229
+
+- name: Numb3rs, 28.000 euro
+  description: Onafhankelijke bron, Numb3rs "Belastingschijven 2026".
+  reference: tests/test_personenbelasting_2026.catala_en#TestNumb3rs28000
+  law: WIB 92 art. 130, 131, 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 28000
+  output:
+    basisbelasting: 5804.50
+
+- name: Barema art. 134, belastingvrije som 13.680
+  description: 2.937,50 + 30 % × 1.930 = 3.516,50.
+  reference: tests/test_personenbelasting_2026.catala_en#TestBaremaBelastingvrijeSom
+  law: WIB 92 art. 134, § 1
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 60000
+    belastingvrije_som: 13680
+  output:
+    belasting_op_belastingvrije_som: 3516.50
+    basisbelasting: 19946.50
+
+- name: Barema art. 134, belastingvrije som 20.000
+  description: 4.428,50 + 40 % × 3.280 = 5.740,50.
+  reference: tests/test_personenbelasting_2026.catala_en#TestBaremaBelastingvrijeSom
+  law: WIB 92 art. 134, § 1
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 60000
+    belastingvrije_som: 20000
+  output:
+    belasting_op_belastingvrije_som: 5740.50
+
+- name: Eén kind, laag inkomen
+  reference: tests/test_kinderen_ten_laste.catala_en#TestEenKindLaagInkomen
+  law: WIB 92 art. 132, 134 § 3
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15000
+    kinderen: [{}]
+  output:
+    belastingvrije_som: 15660
+    basisbelasting: 0
+    belastingkrediet: 360.50
+
+- name: Twee kinderen, geen inkomen
+  reference: tests/test_kinderen_ten_laste.catala_en#TestTweeKinderenZonderInkomen
+  law: WIB 92 art. 132, 134 § 3
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 0
+    kinderen: [{}, {}]
+  output:
+    belastingvrije_som: 18660
+    deel_kinderen: 1282.50
+    belastingkrediet: 1100
+
+- name: Twee kinderen, gewoon inkomen
+  reference: tests/test_kinderen_ten_laste.catala_en#TestTweeKinderenGewoonInkomen
+  law: WIB 92 art. 132
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 40000
+    kinderen: [{}, {}]
+  output:
+    basisbelasting: 8812
+    belastingkrediet: 0
+
+- name: Gehandicapt kind en kind jonger dan drie
+  reference: tests/test_kinderen_ten_laste.catala_en#TestGehandicaptEnJong
+  law: WIB 92 art. 132, 1° tot 6°
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 30000
+    kinderen:
+      - gehandicapt: true
+      - {}
+      - jonger_dan_drie_zonder_kinderopvang: true
+  output:
+    aantal_kinderen_gewogen: 4
+    toeslag_kinderen: 19250
+    basisbelasting: 0
+    belastingkrediet: 1582
+
+- name: Gehandicapte baby
+  reference: tests/test_kinderen_ten_laste.catala_en#TestGehandicapteBaby
+  law: WIB 92 art. 132, 134 § 3
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 5000
+    kinderen:
+      - gehandicapt: true
+        jonger_dan_drie_zonder_kinderopvang: true
+  output:
+    toeslag_kinderen: 6610
+    maximum_krediet_kinderen: 1100
+    belastingkrediet: 1100
+
+- name: Bijkomende toeslag alleenstaande ouder, volledig
+  reference: tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVol
+  law: WIB 92 art. 133
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 18000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 18000
+  output:
+    bijkomende_toeslag_alleenstaande_ouder: 1290
+    basisbelasting: 171.50
+
+- name: Bijkomende toeslag alleenstaande ouder, afbouw
+  reference: tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagAfbouw
+  law: WIB 92 art. 133
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 22000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 22000
+  output:
+    bijkomende_toeslag_alleenstaande_ouder: 731.90
+    basisbelasting: 1961.93
+
+- name: Bijkomende toeslag, niet alleen met verwanten
+  reference: tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden
+  law: WIB 92 art. 133
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 18000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: false
+    netto_beroepsinkomsten: 18000
+  output:
+    bijkomende_toeslag_alleenstaande_ouder: 0
+
+- name: Bijkomende toeslag, te weinig beroepsinkomen
+  reference: tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden
+  law: WIB 92 art. 133
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 18000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 4199.99
+  output:
+    bijkomende_toeslag_alleenstaande_ouder: 0
+
+- name: Bijkomende toeslag, op de bovengrens
+  reference: tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden
+  law: WIB 92 art. 133
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 24990
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 24990
+  output:
+    bijkomende_toeslag_alleenstaande_ouder: 0
+
+- name: Krediet voor de bijkomende toeslag
+  reference: tests/test_kinderen_ten_laste.catala_en#TestKredietBijkomendeToeslag
+  law: WIB 92 art. 134 § 3
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 10000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 10000
+  output:
+    deel_bijkomende_toeslag: 387
+    deel_kinderen: 551.50
+    belastingkrediet: 937
+
+- name: Minimaal krediet met leefloon
+  reference: tests/test_kinderen_ten_laste.catala_en#TestMinimaalKrediet
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15000
+    kinderen: [{}]
+    leeflonen: 15000
+  output:
+    belastingkrediet: 425
+
+- name: Minimaal krediet, drie kinderen
+  reference: tests/test_kinderen_ten_laste.catala_en#TestMinimaalKrediet
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15000
+    kinderen: [{}, {}, {}]
+    leeflonen: 15000
+  output:
+    minimaal_krediet: 0
+
+- name: Volgorde van de lagen van het krediet
+  reference: tests/test_kinderen_ten_laste.catala_en#TestVolgordeLagen
+  law: WIB 92 art. 134 § 3
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15500
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 15500
+  output:
+    deel_bijkomende_toeslag: 410
+    deel_kinderen: 235.50
+    belastingkrediet: 645.50
+
+- name: Leeflonen net onder de drempel
+  reference: tests/test_kinderen_ten_laste.catala_en#TestDrempelLeeflonen
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15000
+    kinderen: [{}]
+    leeflonen: 7103.99
+  output:
+    belastingkrediet: 360.50
+
+- name: Leeflonen op de drempel
+  reference: tests/test_kinderen_ten_laste.catala_en#TestDrempelLeeflonen
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 15000
+    kinderen: [{}]
+    leeflonen: 7104
+  output:
+    belastingkrediet: 425
+
+- name: Numb3rs, twee kinderen (toeslag)
+  description: Onafhankelijke bron, Numb3rs "Belastingschijven 2026".
+  reference: tests/test_kinderen_ten_laste.catala_en#TestNumb3rsTweeKinderen
+  law: WIB 92 art. 132
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 40000
+    kinderen: [{}, {}]
+  output:
+    toeslag_kinderen: 5130
+
+- name: Numb3rs, twee kinderen (belasting)
+  description: Onafhankelijke bron, Numb3rs "Belastingschijven 2026".
+  reference: tests/test_kinderen_ten_laste.catala_en#TestNumb3rsTweeKinderen
+  law: WIB 92 art. 134
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 40000
+    belastingvrije_som: 16680
+  output:
+    belasting_op_belastingvrije_som: 4416.50
+    basisbelasting: 9600
+
+- name: Interpretatiekeuze minimaal krediet, standaardlezing
+  reference: tests/test_kinderen_ten_laste.catala_en#TestLezingMinimaalKrediet
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 16000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 4200
+    leeflonen: 7800
+    lezing_minimaal_krediet: MinimumOpHeleKrediet
+  output:
+    belastingkrediet: 520.50
+
+- name: Interpretatiekeuze minimaal krediet, andere lezing
+  reference: tests/test_kinderen_ten_laste.catala_en#TestLezingMinimaalKrediet
+  law: Wet van 15 juli 2026, art. 41
+  period: 2026
+  calculation: Personenbelasting
+  input:
+    belastbaar_inkomen: 16000
+    kinderen: [{}]
+    gezin_enkel_met_verwanten: true
+    netto_beroepsinkomsten: 4200
+    leeflonen: 7800
+    lezing_minimaal_krediet: MinimumOpKredietKinderen
+  output:
+    belastingkrediet: 835

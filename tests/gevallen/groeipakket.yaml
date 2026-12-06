@@ -1,0 +1,500 @@
+# Groeipakket (Vlaamse gezinsbijslagen), Groeipakketdecreet van 27 april 2018.
+# Niet-geïndexeerde bedragen uit de tekst van het decreet. Bedragen in euro.
+# Een kind zonder opgegeven velden is geen wees, heeft geen specifieke
+# ondersteuningsbehoefte, is niet in een pleeggezin geplaatst, is geen
+# leerling of student en woont volledig in dit gezin.
+
+- name: Geen sociale toeslag boven 60.000 euro
+  reference: tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 50000
+  output: {maandbedrag: 160}
+
+- name: Klein gezin, laag inkomen
+  reference: tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 30000
+  output: {maandbedrag: 223.86}
+
+- name: Klein gezin, middeninkomen
+  reference: tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 35000
+  output: {maandbedrag: 192.33}
+
+- name: Groot gezin, laag inkomen
+  reference: tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 3
+    gezinsinkomen: 30000
+  output: {maandbedrag: 253.86}
+
+- name: Groot gezin, middeninkomen
+  reference: tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 3
+    gezinsinkomen: 50000
+  output: {maandbedrag: 233.86}
+
+- name: Op de laagste inkomensgrens
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 31897.53
+  output: {maandbedrag: 223.86}
+
+- name: Net boven de laagste inkomensgrens
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 31897.54
+  output: {maandbedrag: 192.33}
+
+- name: Op de middelste inkomensgrens
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 37213.79
+  output: {maandbedrag: 192.33}
+
+- name: Net boven de middelste inkomensgrens
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 37213.80
+  output: {maandbedrag: 160}
+
+- name: Groot gezin op 60.000 euro
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 4
+    gezinsinkomen: 60000
+  output: {maandbedrag: 233.86}
+
+- name: Groot gezin net boven 60.000 euro
+  reference: tests/test_groeipakket.catala_en#TestInkomensgrenzen
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 4
+    gezinsinkomen: 60000.01
+  output: {maandbedrag: 160}
+
+- name: Gelijkmatig verdeelde huisvesting
+  reference: tests/test_groeipakket.catala_en#TestHuisvesting
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10, huisvesting: GelijkmatigVerdeeld}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 35000
+  output: {maandbedrag: 176.17}
+
+- name: Huisvesting niet bepaald door rechtbank
+  reference: tests/test_groeipakket.catala_en#TestHuisvesting
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10, huisvesting: NietBepaaldDoorRechtbank}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 30000
+  output: {maandbedrag: 191.93}
+
+- name: Pleegkind, gelijkmatig verdeeld
+  reference: tests/test_groeipakket.catala_en#TestHuisvesting
+  law: Groeipakketdecreet art. 13, 17, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10, huisvesting: GelijkmatigVerdeeld, geplaatst_in_pleeggezin: true}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 30000
+  output: {maandbedrag: 285.65}
+
+- name: Halfwees
+  reference: tests/test_groeipakket.catala_en#TestZorgtoeslagen
+  law: Groeipakketdecreet art. 13, 15
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2020-09-01, wezenstatuut: EenOuderOverledenOfAfwezig}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 288}
+
+- name: Volle wees
+  reference: tests/test_groeipakket.catala_en#TestZorgtoeslagen
+  law: Groeipakketdecreet art. 13, 15
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2020-09-01, wezenstatuut: GeenOuderMeer}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 320}
+
+- name: Specifieke ondersteuningsbehoefte, niveau 3
+  reference: tests/test_groeipakket.catala_en#TestZorgtoeslagen
+  law: Groeipakketdecreet art. 13, 16
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2020-09-01, ondersteuningsbehoefte: Niveau3}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 410.97}
+
+- name: Laatste maand voor 18 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2037-05
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2037-05-31
+    kind: {geboortedatum: 2019-05-15}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 160}
+
+- name: Eerste maand na 18 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2037-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2037-06-01
+    kind: {geboortedatum: 2019-05-15}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 0}
+
+- name: Student, laatste maand voor 25 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2044-05
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2044-05-01
+    kind: {geboortedatum: 2019-05-15, leerling_student_of_schoolverlater: true}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 160}
+
+- name: Student, eerste maand na 25 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2044-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2044-06-01
+    kind: {geboortedatum: 2019-05-15, leerling_student_of_schoolverlater: true}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 0}
+
+- name: Ondersteuningsbehoefte, laatste maand voor 21 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2040-05
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2040-05-01
+    kind: {geboortedatum: 2019-05-15, ondersteuningsbehoefte: Niveau1}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 240.75}
+
+- name: Ondersteuningsbehoefte, eerste maand na 21 jaar
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2040-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2040-06-01
+    kind: {geboortedatum: 2019-05-15, ondersteuningsbehoefte: Niveau1}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 80000
+  output: {maandbedrag: 0}
+
+- name: Maand voor de geboorte
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-30
+    kind: {geboortedatum: 2026-07-20}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 30000
+  output: {maandbedrag: 0}
+
+- name: Maand van de geboorte
+  reference: tests/test_groeipakket.catala_en#TestLeeftijd
+  law: Groeipakketdecreet art. 8, § 2
+  period: 2026-07
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-07-01
+    kind: {geboortedatum: 2026-07-20}
+    aantal_rechtgevende_kinderen: 1
+    gezinsinkomen: 30000
+  output: {maandbedrag: 223.86}
+
+- name: Interpretatiekeuze bovengrens (BovengrensInbegrepen), 2 kinderen, 37213.79 euro
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 37213.79
+    lezing_bovengrens: BovengrensInbegrepen
+  output: {maandbedrag: 192.33}
+
+- name: Interpretatiekeuze bovengrens (BovengrensUitgesloten), 2 kinderen, 37213.79 euro
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 2
+    gezinsinkomen: 37213.79
+    lezing_bovengrens: BovengrensUitgesloten
+  output: {maandbedrag: 160}
+
+- name: Interpretatiekeuze bovengrens (BovengrensInbegrepen), 3 kinderen, 60000 euro
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 3
+    gezinsinkomen: 60000
+    lezing_bovengrens: BovengrensInbegrepen
+  output: {maandbedrag: 233.86}
+
+- name: Interpretatiekeuze bovengrens (BovengrensUitgesloten), 3 kinderen, 60000 euro
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagKind
+  input:
+    datum: 2026-06-15
+    kind: {geboortedatum: 2025-03-10}
+    aantal_rechtgevende_kinderen: 3
+    gezinsinkomen: 60000
+    lezing_bovengrens: BovengrensUitgesloten
+  output: {maandbedrag: 160}
+
+- name: Gezin in juni, derde kind nog niet geboren
+  reference: tests/test_groeipakket.catala_en#TestGezin
+  law: Groeipakketdecreet art. 8, 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagGezin
+  input:
+    datum: 2026-06-15
+    kinderen: &id001
+    - {geboortedatum: 2020-02-01}
+    - {geboortedatum: 2023-11-12}
+    - {geboortedatum: 2026-08-03}
+    gezinsinkomen: 30000
+  output: {aantal_rechtgevende_kinderen: 2, totaal: 447.72}
+
+- name: Gezin in september, drie kinderen
+  reference: tests/test_groeipakket.catala_en#TestGezin
+  law: Groeipakketdecreet art. 8, 13, 18
+  period: 2026-09
+  calculation: GezinsbijslagGezin
+  input:
+    datum: 2026-09-15
+    kinderen: *id001
+    gezinsinkomen: 30000
+  output: {aantal_rechtgevende_kinderen: 3, totaal: 761.58}
+
+- name: Interpretatiekeuze bovengrens (BovengrensInbegrepen), gezin met twee kinderen
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 8, 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagGezin
+  input:
+    datum: 2026-06-15
+    kinderen:
+    - {geboortedatum: 2025-03-10}
+    - {geboortedatum: 2024-01-20}
+    gezinsinkomen: 37213.79
+    lezing_bovengrens: BovengrensInbegrepen
+  output: {totaal: 384.66}
+
+- name: Interpretatiekeuze bovengrens (BovengrensUitgesloten), gezin met twee kinderen
+  reference: tests/test_groeipakket.catala_en#TestLezingBovengrens
+  law: Groeipakketdecreet art. 8, 13, 18
+  period: 2026-06
+  calculation: GezinsbijslagGezin
+  input:
+    datum: 2026-06-15
+    kinderen:
+    - {geboortedatum: 2025-03-10}
+    - {geboortedatum: 2024-01-20}
+    gezinsinkomen: 37213.79
+    lezing_bovengrens: BovengrensUitgesloten
+  output: {totaal: 320}
+
+- name: Startbedrag bij Geboorte
+  reference: tests/test_groeipakket.catala_en#TestStartbedrag
+  law: Groeipakketdecreet art. 9
+  period: 2026-06
+  calculation: Startbedrag
+  input: {datum: 2026-06-15, gebeurtenis: Geboorte}
+  output: {bedrag: 1100}
+
+- name: Startbedrag bij LevenloosKind
+  reference: tests/test_groeipakket.catala_en#TestStartbedrag
+  law: Groeipakketdecreet art. 9
+  period: 2026-06
+  calculation: Startbedrag
+  input: {datum: 2026-06-15, gebeurtenis: LevenloosKind}
+  output: {bedrag: 1100}
+
+- name: Startbedrag bij Adoptie
+  reference: tests/test_groeipakket.catala_en#TestStartbedrag
+  law: Groeipakketdecreet art. 9
+  period: 2026-06
+  calculation: Startbedrag
+  input: {datum: 2026-06-15, gebeurtenis: Adoptie}
+  output: {bedrag: 1100}
+
+- name: 'Universele participatietoeslag: Twee jaar oud'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2023-01-01}
+    recht_op_sociale_toeslag_in_juli: true
+  output: {bedrag: 20}
+
+- name: 'Universele participatietoeslag: Precies vier in het jaar'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2021-12-31}
+    recht_op_sociale_toeslag_in_juli: true
+  output: {bedrag: 35}
+
+- name: 'Universele participatietoeslag: Net geen vier'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2022-01-01}
+    recht_op_sociale_toeslag_in_juli: true
+  output: {bedrag: 20}
+
+- name: 'Universele participatietoeslag: Geboren in het jaar'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2026-03-03}
+    recht_op_sociale_toeslag_in_juli: true
+  output: {bedrag: 20}
+
+- name: 'Universele participatietoeslag: Zonder sociale toeslag'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2021-12-31}
+    recht_op_sociale_toeslag_in_juli: false
+  output: {bedrag: 0}
+
+- name: 'Universele participatietoeslag: Gelijkmatig verdeeld'
+  reference: tests/test_groeipakket.catala_en#TestParticipatietoeslag
+  law: Groeipakketdecreet art. 19, 20
+  period: '2026'
+  calculation: UniverseleParticipatietoeslag
+  input:
+    jaar: 2026
+    kind: {geboortedatum: 2021-12-31, huisvesting: GelijkmatigVerdeeld}
+    recht_op_sociale_toeslag_in_juli: true
+  output: {bedrag: 17.50}

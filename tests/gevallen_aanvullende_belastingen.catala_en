@@ -1,0 +1,84 @@
+> Using Aanvullende_belastingen
+
+# Gegenereerd uit tests/gevallen/aanvullende_belastingen.yaml
+
+Niet met de hand aanpassen: dit bestand wordt gemaakt door
+`python3 tools/gevallen.py`. Pas de YAML aan.
+
+## Standaard, 7 % gemeentebelasting
+
+Bron: `tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen`.
+
+```catala
+#[test]
+declaration scope GevalAanvullendeBelastingen01:
+  output r content Aanvullende_belastingen.AanvullendeBelastingen
+
+scope GevalAanvullendeBelastingen01:
+  definition r equals output of Aanvullende_belastingen.AanvullendeBelastingen with {
+    -- belasting_staat: $5,406.00
+    -- belastingkrediet: $0.00
+  }
+  assertion (r.opcentiemen = 0.33257)
+  assertion (r.gereduceerde_belasting_staat = $4,056.82)
+  assertion (r.gewestelijke_opcentiemen = $1,349.18)
+  assertion (r.totale_belasting = $5,406.00)
+  assertion (r.gemeentebelasting = $378.42)
+  assertion (r.te_betalen = $5,784.42)
+```
+
+## Gemeente zonder aanvullende belasting
+
+Bron: `tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen`.
+
+```catala
+#[test]
+declaration scope GevalAanvullendeBelastingen02:
+  output r content Aanvullende_belastingen.AanvullendeBelastingen
+
+scope GevalAanvullendeBelastingen02:
+  definition r equals output of Aanvullende_belastingen.AanvullendeBelastingen with {
+    -- belasting_staat: $5,406.00
+    -- belastingkrediet: $0.00
+    -- percentage_gemeentebelasting: 0.0
+  }
+  assertion (r.te_betalen = $5,406.00)
+```
+
+## Gemeente met 9 %
+
+Bron: `tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen`.
+
+```catala
+#[test]
+declaration scope GevalAanvullendeBelastingen03:
+  output r content Aanvullende_belastingen.AanvullendeBelastingen
+
+scope GevalAanvullendeBelastingen03:
+  definition r equals output of Aanvullende_belastingen.AanvullendeBelastingen with {
+    -- belasting_staat: $5,406.00
+    -- belastingkrediet: $0.00
+    -- percentage_gemeentebelasting: 0.09
+  }
+  assertion (r.te_betalen = $5,892.54)
+```
+
+## Krediet pas na de gemeentebelasting
+
+Bron: `tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen`.
+
+```catala
+#[test]
+declaration scope GevalAanvullendeBelastingen04:
+  output r content Aanvullende_belastingen.AanvullendeBelastingen
+
+scope GevalAanvullendeBelastingen04:
+  definition r equals output of Aanvullende_belastingen.AanvullendeBelastingen with {
+    -- belasting_staat: $1,000.00
+    -- belastingkrediet: $300.00
+  }
+  assertion (r.gereduceerde_belasting_staat = $750.43)
+  assertion (r.gewestelijke_opcentiemen = $249.57)
+  assertion (r.gemeentebelasting = $70.00)
+  assertion (r.te_betalen = $770.00)
+```

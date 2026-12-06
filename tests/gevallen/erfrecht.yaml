@@ -1,0 +1,56 @@
+# Voorbehouden erfdeel (BW Boek 4 art. 4.145–4.148). Bedragen in euro.
+# Een kind zonder opgegeven velden heeft niet verworpen en wordt niet
+# vertegenwoordigd.
+
+- name: Drie kinderen
+  description: In Frankrijk zou de reserve hier 3/4 zijn (225.000 euro).
+  reference: tests/test_erfrecht_reserve.catala_en#TestDrieKinderen
+  law: BW art. 4.145
+  calculation: VoorbehoudenErfdeel
+  input:
+    kinderen: [{}, {}, {}]
+    langstlevende_echtgenoot: false
+    rekenboedel: 300000
+    waarde_gezinswoning_en_huisraad: 0
+  output:
+    reserve_afstammelingen: 150000
+    beschikbaar_deel: 150000
+
+- name: Verworpen zonder plaatsvervulling
+  reference: tests/test_erfrecht_reserve.catala_en#TestVerworpenZonderPlaatsvervulling
+  law: BW art. 4.145, 4.147
+  calculation: VoorbehoudenErfdeel
+  input:
+    kinderen: [{heeft_verworpen: true}]
+    langstlevende_echtgenoot: true
+    rekenboedel: 200000
+    waarde_gezinswoning_en_huisraad: 80000
+  output:
+    reserve_afstammelingen: 0
+    beschikbaar_deel: 200000
+    vruchtgebruik_reserve_echtgenoot: 100000
+
+- name: Verworpen met plaatsvervulling
+  reference: tests/test_erfrecht_reserve.catala_en#TestVerworpenMetPlaatsvervulling
+  law: BW art. 4.145
+  calculation: VoorbehoudenErfdeel
+  input:
+    kinderen: [{heeft_verworpen: true, wordt_vertegenwoordigd: true}]
+    langstlevende_echtgenoot: false
+    rekenboedel: 200000
+    waarde_gezinswoning_en_huisraad: 0
+  output:
+    reserve_afstammelingen: 100000
+
+- name: Gezinswoning meer dan de helft
+  reference: tests/test_erfrecht_reserve.catala_en#TestGezinswoningBovenHelft
+  law: BW art. 4.147
+  calculation: VoorbehoudenErfdeel
+  input:
+    kinderen: []
+    langstlevende_echtgenoot: true
+    rekenboedel: 300000
+    waarde_gezinswoning_en_huisraad: 250000
+  output:
+    reserve_afstammelingen: 0
+    vruchtgebruik_reserve_echtgenoot: 250000

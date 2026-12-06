@@ -1,0 +1,505 @@
+> Using Personenbelasting_2026
+
+# Gegenereerd uit tests/gevallen/personenbelasting.yaml
+
+Niet met de hand aanpassen: dit bestand wordt gemaakt door
+`python3 tools/gevallen.py`. Pas de YAML aan.
+
+## Laag inkomen, geen belasting
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestLaagInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting01:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting01:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $10,000.00
+  }
+  assertion (r.basisbelasting = $0.00)
+```
+
+## Middeninkomen
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestMiddenInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting02:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting02:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $30,000.00
+  }
+  assertion (r.basisbelasting = $6,629.00)
+```
+
+## Hoog inkomen
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestHoogInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting03:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting03:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $60,000.00
+  }
+  assertion (r.basisbelasting = $20,575.50)
+```
+
+## Numb3rs, 38.000 euro
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestNumb3rs38000`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting04:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting04:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $38,000.00
+  }
+  assertion (r.belasting_volgens_schijven = $13,116.50)
+  assertion (r.basisbelasting = $10,229.00)
+```
+
+## Numb3rs, 28.000 euro
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestNumb3rs28000`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting05:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting05:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $28,000.00
+  }
+  assertion (r.basisbelasting = $5,804.50)
+```
+
+## Barema art. 134, belastingvrije som 13.680
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestBaremaBelastingvrijeSom`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting06:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting06:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $60,000.00
+    -- belastingvrije_som: $13,680.00
+  }
+  assertion (r.belasting_op_belastingvrije_som = $3,516.50)
+  assertion (r.basisbelasting = $19,946.50)
+```
+
+## Barema art. 134, belastingvrije som 20.000
+
+Bron: `tests/test_personenbelasting_2026.catala_en#TestBaremaBelastingvrijeSom`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting07:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting07:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $60,000.00
+    -- belastingvrije_som: $20,000.00
+  }
+  assertion (r.belasting_op_belastingvrije_som = $5,740.50)
+```
+
+## Eén kind, laag inkomen
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestEenKindLaagInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting08:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting08:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.belastingvrije_som = $15,660.00)
+  assertion (r.basisbelasting = $0.00)
+  assertion (r.belastingkrediet = $360.50)
+```
+
+## Twee kinderen, geen inkomen
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestTweeKinderenZonderInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting09:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting09:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $0.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.belastingvrije_som = $18,660.00)
+  assertion (r.deel_kinderen = $1,282.50)
+  assertion (r.belastingkrediet = $1,100.00)
+```
+
+## Twee kinderen, gewoon inkomen
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestTweeKinderenGewoonInkomen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting10:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting10:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $40,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.basisbelasting = $8,812.00)
+  assertion (r.belastingkrediet = $0.00)
+```
+
+## Gehandicapt kind en kind jonger dan drie
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestGehandicaptEnJong`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting11:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting11:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $30,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: true -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: true }]
+  }
+  assertion (r.aantal_kinderen_gewogen = 4)
+  assertion (r.toeslag_kinderen = $19,250.00)
+  assertion (r.basisbelasting = $0.00)
+  assertion (r.belastingkrediet = $1,582.00)
+```
+
+## Gehandicapte baby
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestGehandicapteBaby`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting12:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting12:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $5,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: true -- jonger_dan_drie_zonder_kinderopvang: true }]
+  }
+  assertion (r.toeslag_kinderen = $6,610.00)
+  assertion (r.maximum_krediet_kinderen = $1,100.00)
+  assertion (r.belastingkrediet = $1,100.00)
+```
+
+## Bijkomende toeslag alleenstaande ouder, volledig
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVol`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting13:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting13:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $18,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $18,000.00
+  }
+  assertion (r.bijkomende_toeslag_alleenstaande_ouder = $1,290.00)
+  assertion (r.basisbelasting = $171.50)
+```
+
+## Bijkomende toeslag alleenstaande ouder, afbouw
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagAfbouw`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting14:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting14:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $22,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $22,000.00
+  }
+  assertion (r.bijkomende_toeslag_alleenstaande_ouder = $731.90)
+  assertion (r.basisbelasting = $1,961.93)
+```
+
+## Bijkomende toeslag, niet alleen met verwanten
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting15:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting15:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $18,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: false
+    -- netto_beroepsinkomsten: $18,000.00
+  }
+  assertion (r.bijkomende_toeslag_alleenstaande_ouder = $0.00)
+```
+
+## Bijkomende toeslag, te weinig beroepsinkomen
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting16:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting16:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $18,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $4,199.99
+  }
+  assertion (r.bijkomende_toeslag_alleenstaande_ouder = $0.00)
+```
+
+## Bijkomende toeslag, op de bovengrens
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestBijkomendeToeslagVoorwaarden`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting17:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting17:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $24,990.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $24,990.00
+  }
+  assertion (r.bijkomende_toeslag_alleenstaande_ouder = $0.00)
+```
+
+## Krediet voor de bijkomende toeslag
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestKredietBijkomendeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting18:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting18:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $10,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $10,000.00
+  }
+  assertion (r.deel_bijkomende_toeslag = $387.00)
+  assertion (r.deel_kinderen = $551.50)
+  assertion (r.belastingkrediet = $937.00)
+```
+
+## Minimaal krediet met leefloon
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestMinimaalKrediet`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting19:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting19:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- leeflonen: $15,000.00
+  }
+  assertion (r.belastingkrediet = $425.00)
+```
+
+## Minimaal krediet, drie kinderen
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestMinimaalKrediet`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting20:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting20:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- leeflonen: $15,000.00
+  }
+  assertion (r.minimaal_krediet = $0.00)
+```
+
+## Volgorde van de lagen van het krediet
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestVolgordeLagen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting21:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting21:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,500.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $15,500.00
+  }
+  assertion (r.deel_bijkomende_toeslag = $410.00)
+  assertion (r.deel_kinderen = $235.50)
+  assertion (r.belastingkrediet = $645.50)
+```
+
+## Leeflonen net onder de drempel
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestDrempelLeeflonen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting22:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting22:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- leeflonen: $7,103.99
+  }
+  assertion (r.belastingkrediet = $360.50)
+```
+
+## Leeflonen op de drempel
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestDrempelLeeflonen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting23:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting23:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $15,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- leeflonen: $7,104.00
+  }
+  assertion (r.belastingkrediet = $425.00)
+```
+
+## Numb3rs, twee kinderen (toeslag)
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestNumb3rsTweeKinderen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting24:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting24:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $40,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.toeslag_kinderen = $5,130.00)
+```
+
+## Numb3rs, twee kinderen (belasting)
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestNumb3rsTweeKinderen`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting25:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting25:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $40,000.00
+    -- belastingvrije_som: $16,680.00
+  }
+  assertion (r.belasting_op_belastingvrije_som = $4,416.50)
+  assertion (r.basisbelasting = $9,600.00)
+```
+
+## Interpretatiekeuze minimaal krediet, standaardlezing
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestLezingMinimaalKrediet`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting26:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting26:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $16,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $4,200.00
+    -- leeflonen: $7,800.00
+    -- lezing_minimaal_krediet: Personenbelasting_2026.LezingMinimaalKrediet.MinimumOpHeleKrediet
+  }
+  assertion (r.belastingkrediet = $520.50)
+```
+
+## Interpretatiekeuze minimaal krediet, andere lezing
+
+Bron: `tests/test_kinderen_ten_laste.catala_en#TestLezingMinimaalKrediet`.
+
+```catala
+#[test]
+declaration scope GevalPersonenbelasting27:
+  output r content Personenbelasting_2026.Personenbelasting
+
+scope GevalPersonenbelasting27:
+  definition r equals output of Personenbelasting_2026.Personenbelasting with {
+    -- belastbaar_inkomen: $16,000.00
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+    -- gezin_enkel_met_verwanten: true
+    -- netto_beroepsinkomsten: $4,200.00
+    -- leeflonen: $7,800.00
+    -- lezing_minimaal_krediet: Personenbelasting_2026.LezingMinimaalKrediet.MinimumOpKredietKinderen
+  }
+  assertion (r.belastingkrediet = $835.00)
+```

@@ -1,0 +1,796 @@
+> Using Groeipakket
+
+# Gegenereerd uit tests/gevallen/groeipakket.yaml
+
+Niet met de hand aanpassen: dit bestand wordt gemaakt door
+`python3 tools/gevallen.py`. Pas de YAML aan.
+
+## Geen sociale toeslag boven 60.000 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket01:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket01:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $50,000.00
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Klein gezin, laag inkomen
+
+Bron: `tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket02:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket02:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $223.86)
+```
+
+## Klein gezin, middeninkomen
+
+Bron: `tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket03:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket03:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $35,000.00
+  }
+  assertion (r.maandbedrag = $192.33)
+```
+
+## Groot gezin, laag inkomen
+
+Bron: `tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket04:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket04:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 3
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $253.86)
+```
+
+## Groot gezin, middeninkomen
+
+Bron: `tests/test_groeipakket.catala_en#TestBasisEnSocialeToeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket05:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket05:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 3
+    -- gezinsinkomen: $50,000.00
+  }
+  assertion (r.maandbedrag = $233.86)
+```
+
+## Op de laagste inkomensgrens
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket06:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket06:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $31,897.53
+  }
+  assertion (r.maandbedrag = $223.86)
+```
+
+## Net boven de laagste inkomensgrens
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket07:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket07:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $31,897.54
+  }
+  assertion (r.maandbedrag = $192.33)
+```
+
+## Op de middelste inkomensgrens
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket08:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket08:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $37,213.79
+  }
+  assertion (r.maandbedrag = $192.33)
+```
+
+## Net boven de middelste inkomensgrens
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket09:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket09:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $37,213.80
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Groot gezin op 60.000 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket10:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket10:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 4
+    -- gezinsinkomen: $60,000.00
+  }
+  assertion (r.maandbedrag = $233.86)
+```
+
+## Groot gezin net boven 60.000 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestInkomensgrenzen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket11:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket11:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 4
+    -- gezinsinkomen: $60,000.01
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Gelijkmatig verdeelde huisvesting
+
+Bron: `tests/test_groeipakket.catala_en#TestHuisvesting`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket12:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket12:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.GelijkmatigVerdeeld }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $35,000.00
+  }
+  assertion (r.maandbedrag = $176.17)
+```
+
+## Huisvesting niet bepaald door rechtbank
+
+Bron: `tests/test_groeipakket.catala_en#TestHuisvesting`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket13:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket13:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.NietBepaaldDoorRechtbank }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $191.93)
+```
+
+## Pleegkind, gelijkmatig verdeeld
+
+Bron: `tests/test_groeipakket.catala_en#TestHuisvesting`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket14:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket14:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: true -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.GelijkmatigVerdeeld }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $285.65)
+```
+
+## Halfwees
+
+Bron: `tests/test_groeipakket.catala_en#TestZorgtoeslagen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket15:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket15:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2020-09-01| -- wezenstatuut: Groeipakket.Wezenstatuut.EenOuderOverledenOfAfwezig -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $288.00)
+```
+
+## Volle wees
+
+Bron: `tests/test_groeipakket.catala_en#TestZorgtoeslagen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket16:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket16:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2020-09-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenOuderMeer -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $320.00)
+```
+
+## Specifieke ondersteuningsbehoefte, niveau 3
+
+Bron: `tests/test_groeipakket.catala_en#TestZorgtoeslagen`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket17:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket17:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2020-09-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.Niveau3 -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $410.97)
+```
+
+## Laatste maand voor 18 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket18:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket18:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2037-05-31|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Eerste maand na 18 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket19:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket19:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2037-06-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $0.00)
+```
+
+## Student, laatste maand voor 25 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket20:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket20:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2044-05-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: true -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Student, eerste maand na 25 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket21:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket21:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2044-06-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: true -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $0.00)
+```
+
+## Ondersteuningsbehoefte, laatste maand voor 21 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket22:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket22:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2040-05-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.Niveau1 -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $240.75)
+```
+
+## Ondersteuningsbehoefte, eerste maand na 21 jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket23:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket23:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2040-06-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2019-05-15| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.Niveau1 -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $80,000.00
+  }
+  assertion (r.maandbedrag = $0.00)
+```
+
+## Maand voor de geboorte
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket24:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket24:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-30|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2026-07-20| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $0.00)
+```
+
+## Maand van de geboorte
+
+Bron: `tests/test_groeipakket.catala_en#TestLeeftijd`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket25:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket25:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-07-01|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2026-07-20| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 1
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.maandbedrag = $223.86)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensInbegrepen), 2 kinderen, 37213.79 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket26:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket26:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $37,213.79
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensInbegrepen
+  }
+  assertion (r.maandbedrag = $192.33)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensUitgesloten), 2 kinderen, 37213.79 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket27:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket27:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 2
+    -- gezinsinkomen: $37,213.79
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensUitgesloten
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensInbegrepen), 3 kinderen, 60000 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket28:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket28:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 3
+    -- gezinsinkomen: $60,000.00
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensInbegrepen
+  }
+  assertion (r.maandbedrag = $233.86)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensUitgesloten), 3 kinderen, 60000 euro
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket29:
+  output r content Groeipakket.GezinsbijslagKind
+
+scope GevalGroeipakket29:
+  definition r equals output of Groeipakket.GezinsbijslagKind with {
+    -- datum: |2026-06-15|
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- aantal_rechtgevende_kinderen: 3
+    -- gezinsinkomen: $60,000.00
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensUitgesloten
+  }
+  assertion (r.maandbedrag = $160.00)
+```
+
+## Gezin in juni, derde kind nog niet geboren
+
+Bron: `tests/test_groeipakket.catala_en#TestGezin`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket30:
+  output r content Groeipakket.GezinsbijslagGezin
+
+scope GevalGroeipakket30:
+  definition r equals output of Groeipakket.GezinsbijslagGezin with {
+    -- datum: |2026-06-15|
+    -- kinderen: [Groeipakket.Kind { -- geboortedatum: |2020-02-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2023-11-12| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2026-08-03| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }]
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.aantal_rechtgevende_kinderen = 2)
+  assertion (r.totaal = $447.72)
+```
+
+## Gezin in september, drie kinderen
+
+Bron: `tests/test_groeipakket.catala_en#TestGezin`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket31:
+  output r content Groeipakket.GezinsbijslagGezin
+
+scope GevalGroeipakket31:
+  definition r equals output of Groeipakket.GezinsbijslagGezin with {
+    -- datum: |2026-09-15|
+    -- kinderen: [Groeipakket.Kind { -- geboortedatum: |2020-02-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2023-11-12| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2026-08-03| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }]
+    -- gezinsinkomen: $30,000.00
+  }
+  assertion (r.aantal_rechtgevende_kinderen = 3)
+  assertion (r.totaal = $761.58)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensInbegrepen), gezin met twee kinderen
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket32:
+  output r content Groeipakket.GezinsbijslagGezin
+
+scope GevalGroeipakket32:
+  definition r equals output of Groeipakket.GezinsbijslagGezin with {
+    -- datum: |2026-06-15|
+    -- kinderen: [Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2024-01-20| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }]
+    -- gezinsinkomen: $37,213.79
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensInbegrepen
+  }
+  assertion (r.totaal = $384.66)
+```
+
+## Interpretatiekeuze bovengrens (BovengrensUitgesloten), gezin met twee kinderen
+
+Bron: `tests/test_groeipakket.catala_en#TestLezingBovengrens`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket33:
+  output r content Groeipakket.GezinsbijslagGezin
+
+scope GevalGroeipakket33:
+  definition r equals output of Groeipakket.GezinsbijslagGezin with {
+    -- datum: |2026-06-15|
+    -- kinderen: [Groeipakket.Kind { -- geboortedatum: |2025-03-10| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }; Groeipakket.Kind { -- geboortedatum: |2024-01-20| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }]
+    -- gezinsinkomen: $37,213.79
+    -- lezing_bovengrens: Groeipakket.LezingBovengrens.BovengrensUitgesloten
+  }
+  assertion (r.totaal = $320.00)
+```
+
+## Startbedrag bij Geboorte
+
+Bron: `tests/test_groeipakket.catala_en#TestStartbedrag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket34:
+  output r content Groeipakket.Startbedrag
+
+scope GevalGroeipakket34:
+  definition r equals output of Groeipakket.Startbedrag with {
+    -- datum: |2026-06-15|
+    -- gebeurtenis: Groeipakket.Gebeurtenis.Geboorte
+  }
+  assertion (r.bedrag = $1,100.00)
+```
+
+## Startbedrag bij LevenloosKind
+
+Bron: `tests/test_groeipakket.catala_en#TestStartbedrag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket35:
+  output r content Groeipakket.Startbedrag
+
+scope GevalGroeipakket35:
+  definition r equals output of Groeipakket.Startbedrag with {
+    -- datum: |2026-06-15|
+    -- gebeurtenis: Groeipakket.Gebeurtenis.LevenloosKind
+  }
+  assertion (r.bedrag = $1,100.00)
+```
+
+## Startbedrag bij Adoptie
+
+Bron: `tests/test_groeipakket.catala_en#TestStartbedrag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket36:
+  output r content Groeipakket.Startbedrag
+
+scope GevalGroeipakket36:
+  definition r equals output of Groeipakket.Startbedrag with {
+    -- datum: |2026-06-15|
+    -- gebeurtenis: Groeipakket.Gebeurtenis.Adoptie
+  }
+  assertion (r.bedrag = $1,100.00)
+```
+
+## Universele participatietoeslag: Twee jaar oud
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket37:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket37:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2023-01-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- recht_op_sociale_toeslag_in_juli: true
+  }
+  assertion (r.bedrag = $20.00)
+```
+
+## Universele participatietoeslag: Precies vier in het jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket38:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket38:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2021-12-31| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- recht_op_sociale_toeslag_in_juli: true
+  }
+  assertion (r.bedrag = $35.00)
+```
+
+## Universele participatietoeslag: Net geen vier
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket39:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket39:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2022-01-01| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- recht_op_sociale_toeslag_in_juli: true
+  }
+  assertion (r.bedrag = $20.00)
+```
+
+## Universele participatietoeslag: Geboren in het jaar
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket40:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket40:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2026-03-03| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- recht_op_sociale_toeslag_in_juli: true
+  }
+  assertion (r.bedrag = $20.00)
+```
+
+## Universele participatietoeslag: Zonder sociale toeslag
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket41:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket41:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2021-12-31| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.VolledigInDitGezin }
+    -- recht_op_sociale_toeslag_in_juli: false
+  }
+  assertion (r.bedrag = $0.00)
+```
+
+## Universele participatietoeslag: Gelijkmatig verdeeld
+
+Bron: `tests/test_groeipakket.catala_en#TestParticipatietoeslag`.
+
+```catala
+#[test]
+declaration scope GevalGroeipakket42:
+  output r content Groeipakket.UniverseleParticipatietoeslag
+
+scope GevalGroeipakket42:
+  definition r equals output of Groeipakket.UniverseleParticipatietoeslag with {
+    -- jaar: 2026
+    -- kind: Groeipakket.Kind { -- geboortedatum: |2021-12-31| -- wezenstatuut: Groeipakket.Wezenstatuut.GeenWees -- ondersteuningsbehoefte: Groeipakket.Ondersteuningsbehoefte.GeenOndersteuningsbehoefte -- geplaatst_in_pleeggezin: false -- leerling_student_of_schoolverlater: false -- huisvesting: Groeipakket.Huisvesting.GelijkmatigVerdeeld }
+    -- recht_op_sociale_toeslag_in_juli: true
+  }
+  assertion (r.bedrag = $17.50)
+```

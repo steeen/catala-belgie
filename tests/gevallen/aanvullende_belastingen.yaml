@@ -1,0 +1,56 @@
+# Gewestelijke opcentiemen (Vlaams Gewest) en aanvullende gemeentebelasting,
+# vanaf de belasting Staat. Bedragen in euro; percentages als breuk (0.07 = 7 %).
+
+- name: Standaard, 7 % gemeentebelasting
+  reference: tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen
+  law: BFW art. 5/1, 5/2, 81quater; WIB 92 art. 466, 468
+  period: 2026
+  calculation: AanvullendeBelastingen
+  input:
+    belasting_staat: 5406
+    belastingkrediet: 0
+  output:
+    opcentiemen: 0.33257
+    gereduceerde_belasting_staat: 4056.82
+    gewestelijke_opcentiemen: 1349.18
+    totale_belasting: 5406
+    gemeentebelasting: 378.42
+    te_betalen: 5784.42
+
+- name: Gemeente zonder aanvullende belasting
+  reference: tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen
+  law: WIB 92 art. 468
+  period: 2026
+  calculation: AanvullendeBelastingen
+  input:
+    belasting_staat: 5406
+    belastingkrediet: 0
+    percentage_gemeentebelasting: 0
+  output:
+    te_betalen: 5406
+
+- name: Gemeente met 9 %
+  reference: tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen
+  law: WIB 92 art. 468
+  period: 2026
+  calculation: AanvullendeBelastingen
+  input:
+    belasting_staat: 5406
+    belastingkrediet: 0
+    percentage_gemeentebelasting: 0.09
+  output:
+    te_betalen: 5892.54
+
+- name: Krediet pas na de gemeentebelasting
+  reference: tests/test_aanvullende_belastingen.catala_en#TestAanvullendeBelastingen
+  law: WIB 92 art. 175, 466
+  period: 2026
+  calculation: AanvullendeBelastingen
+  input:
+    belasting_staat: 1000
+    belastingkrediet: 300
+  output:
+    gereduceerde_belasting_staat: 750.43
+    gewestelijke_opcentiemen: 249.57
+    gemeentebelasting: 70
+    te_betalen: 770

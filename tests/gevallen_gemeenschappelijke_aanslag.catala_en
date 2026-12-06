@@ -1,0 +1,325 @@
+> Using Personenbelasting_2026
+
+# Gegenereerd uit tests/gevallen/gemeenschappelijke_aanslag.yaml
+
+Niet met de hand aanpassen: dit bestand wordt gemaakt door
+`python3 tools/gevallen.py`. Pas de YAML aan.
+
+## Eén verdiener
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestEenVerdiener`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag01:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag01:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $11,780.00)
+  assertion (r.toegerekend_aan_echtgenoot1 = $0.00)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $16,482.50)
+  assertion r.huwelijksquotient_toegepast
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $14,828.00)
+  assertion (r.uitkomst.echtgenoot2.basisbelasting = $57.50)
+  assertion (r.totale_belasting = $14,885.50)
+```
+
+## Eén verdiener, beiden 66
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestEenVerdiener66`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag02:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag02:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: true }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: true }
+  }
+  assertion (r.maximum_huwelijksquotient = $12,790.00)
+  assertion (r.toegerekend_aan_echtgenoot2 = $12,790.00)
+  assertion (r.totale_belasting = $14,683.50)
+```
+
+## Eén verdiener, één echtgenoot 66
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestEenEchtgenoot66`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag03:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag03:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: true }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+  }
+  assertion (r.maximum_huwelijksquotient = $11,780.00)
+  assertion (r.totale_belasting = $14,885.50)
+```
+
+## Twee verdieners
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestTweeVerdieners`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag04:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag04:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $40,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $5,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $8,500.00)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $9,036.00)
+  assertion (r.totale_belasting = $7,791.50)
+```
+
+## Geen huwelijksquotiënt
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestGeenQuotient`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag05:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag05:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $20,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+  }
+  assertion (r.toegerekend_aan_echtgenoot1 = $0.00)
+  assertion (r.toegerekend_aan_echtgenoot2 = $0.00)
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.totale_belasting = $9,233.50)
+```
+
+## Kinderen bij de hoogste verdiener
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestKinderen`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag06:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag06:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $50,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion r.uitkomst.toeslagen_bij_echtgenoot1
+  assertion (r.uitkomst.echtgenoot1.belastingvrije_som = $16,680.00)
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $8,799.00)
+  assertion (r.totale_belasting = $8,856.50)
+```
+
+## Gezamenlijk maximum voor het krediet
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestKredietMaximum`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag07:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag07:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $12,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.uitkomst.echtgenoot1.basisbelasting = $0.00)
+  assertion (r.uitkomst.echtgenoot2.basisbelasting = $0.00)
+  assertion (r.met_huwelijksquotient.echtgenoot1.deel_kinderen = $3,576.50)
+  assertion (r.totale_belasting = -$1,650.00)
+```
+
+## Andere inkomsten
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestAndereInkomsten`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag08:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag08:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $30,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $10,000.00 -- minstens_66_op_1_januari: false }
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $9,000.00)
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $6,174.00)
+  assertion (r.totale_belasting = $5,209.00)
+```
+
+## Huwelijksquotiënt niet toegepast omdat het nadelig is
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestQuotientNietToegepast`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag09:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag09:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $10,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $3,000.00)
+  assertion (r.met_huwelijksquotient.totale_belasting = -$532.50)
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.totale_belasting = -$550.00)
+```
+
+## Overdracht van de belastingvrije som (art. 134, § 4, 4°)
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestOverdrachtVierde`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag10:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag10:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $20,000.00 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $5,000.00 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.uitkomst.echtgenoot1.belastingvrije_som = $20,230.00)
+  assertion (r.uitkomst.echtgenoot1.belastingkrediet = $340.50)
+  assertion (r.totale_belasting = -$340.50)
+```
+
+## Overdracht van de belastingvrije som (art. 134, § 4, 3°)
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestOverdrachtDerde`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag11:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag11:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $20,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $13,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion not r.huwelijksquotient_toegepast
+  assertion (r.uitkomst.echtgenoot2.belastingvrije_som = $13,000.00)
+  assertion (r.uitkomst.echtgenoot2.belastingkrediet = $0.00)
+  assertion (r.totale_belasting = -$864.50)
+```
+
+## Toeslagen bij de laagste verdiener (derde lid)
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestDerdeLid`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag12:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag12:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $25,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $18,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion not r.uitkomst.toeslagen_bij_echtgenoot1
+  assertion (r.uitkomst.echtgenoot2.deel_kinderen = $2,520.50)
+  assertion (r.uitkomst.echtgenoot1.deel_kinderen = $248.50)
+  assertion (r.uitkomst.echtgenoot2.belastingkrediet = $2,503.21)
+  assertion (r.uitkomst.echtgenoot1.belastingkrediet = $246.79)
+  assertion (r.totale_belasting = -$2,750.00)
+```
+
+## Gelijke uitkomst bij omgekeerde echtgenoten
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestGelijkeUitkomst`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag13:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag13:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $50,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- kinderen: [Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }; Personenbelasting_2026.Kind { -- gehandicapt: false -- jonger_dan_drie_zonder_kinderopvang: false }]
+  }
+  assertion (r.zonder_huwelijksquotient.totale_belasting = $9,465.50)
+  assertion not r.zonder_huwelijksquotient.toeslagen_bij_echtgenoot1
+  assertion (r.totale_belasting = $8,856.50)
+```
+
+## Interpretatiekeuze art. 88, standaardlezing
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag14:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag14:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $2,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- lezing_art_88: Personenbelasting_2026.LezingMaximumArt88.MaximumOpToegerekendDeel
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $11,780.00)
+```
+
+## Interpretatiekeuze art. 88, letterlijke lezing
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag15:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag15:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $2,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- lezing_art_88: Personenbelasting_2026.LezingMaximumArt88.MaximumOpSom
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $9,780.00)
+```
+
+## Interpretatiekeuze art. 88, letterlijke lezing zonder eigen inkomen
+
+Bron: `tests/test_gemeenschappelijke_aanslag.catala_en#TestLezingArt88`.
+
+```catala
+#[test]
+declaration scope GevalGemeenschappelijkeAanslag16:
+  output r content Personenbelasting_2026.GemeenschappelijkeAanslag
+
+scope GevalGemeenschappelijkeAanslag16:
+  definition r equals output of Personenbelasting_2026.GemeenschappelijkeAanslag with {
+    -- echtgenoot1: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $60,000.00 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- echtgenoot2: Personenbelasting_2026.Echtgenoot { -- beroepsinkomsten: $0 -- andere_inkomsten: $0 -- minstens_66_op_1_januari: false }
+    -- lezing_art_88: Personenbelasting_2026.LezingMaximumArt88.MaximumOpSom
+  }
+  assertion (r.toegerekend_aan_echtgenoot2 = $11,780.00)
+```

@@ -1,0 +1,123 @@
+# Beschikbaar inkomen van een gezin: personenbelasting, opcentiemen,
+# gemeentebelasting (standaard 7 %) en Groeipakket samen. Bedragen in euro.
+# Een kind heeft in "groeipakket" de gegevens voor de gezinsbijslag (zie
+# groeipakket.yaml); zonder andere velden is het niet gehandicapt en wordt
+# geen vermindering voor kinderopvang gevraagd. Een ouder zonder opgegeven
+# velden heeft 0 euro inkomen.
+
+- name: Alleenstaande ouder met één kind
+  reference: tests/test_gezin_netto.catala_en#TestAlleenstaandeOuder
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      AlleenstaandeOuder: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2020-05-01}
+  output:
+    basisbelasting_min_krediet: 5406
+    totale_belasting: 5406
+    gemeentebelasting: 378.42
+    belasting: 5784.42
+    gezinsbijslag_per_maand: 223.86
+    gezinsbijslag_per_jaar: 2686.32
+    beschikbaar_inkomen: 26901.90
+
+- name: Kind jonger dan drie zonder kinderopvang
+  reference: tests/test_gezin_netto.catala_en#TestJongerDanDrie
+  law: WIB 92 art. 132, 6°
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      AlleenstaandeOuder: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2025-03-10}
+  output:
+    basisbelasting_min_krediet: 5184
+
+- name: Kind jonger dan drie met kinderopvang
+  reference: tests/test_gezin_netto.catala_en#TestJongerDanDrie
+  law: WIB 92 art. 132, 6°
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      AlleenstaandeOuder: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2025-03-10}
+        vermindering_kinderopvang: true
+  output:
+    basisbelasting_min_krediet: 5406
+
+- name: Koppel zonder kinderen
+  reference: tests/test_gezin_netto.catala_en#TestKoppelZonderKinderen
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      Koppel:
+        ouder1: {beroepsinkomsten: 40000}
+        ouder2: {beroepsinkomsten: 5000}
+    kinderen: []
+  output:
+    gezinsbijslag_per_jaar: 0
+    basisbelasting_min_krediet: 7791.50
+    belasting: 8336.92
+    beschikbaar_inkomen: 36663.08
+
+- name: Groot gezin op de grens van 60.000 euro
+  description: >-
+    Samen met het volgende geval: tien euro meer verdienen kost dit gezin
+    2.653,79 euro (58.565,33 − 55.911,54).
+  reference: tests/test_gezin_netto.catala_en#TestValGrootGezin
+  law: Groeipakketdecreet art. 18
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      Koppel:
+        ouder1: {beroepsinkomsten: 30000}
+        ouder2: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2020-05-01}
+      - groeipakket: {geboortedatum: 2021-05-01}
+      - groeipakket: {geboortedatum: 2022-05-01}
+  output:
+    basisbelasting_min_krediet: 9209
+    belasting: 9853.63
+    gezinsbijslag_per_jaar: 8418.96
+    beschikbaar_inkomen: 58565.33
+
+- name: Groot gezin tien euro boven de grens van 60.000 euro
+  reference: tests/test_gezin_netto.catala_en#TestValGrootGezin
+  law: Groeipakketdecreet art. 18
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      Koppel:
+        ouder1: {beroepsinkomsten: 30010}
+        ouder2: {beroepsinkomsten: 30000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2020-05-01}
+      - groeipakket: {geboortedatum: 2021-05-01}
+      - groeipakket: {geboortedatum: 2022-05-01}
+  output:
+    basisbelasting_min_krediet: 9213.50
+    belasting: 9858.46
+    beschikbaar_inkomen: 55911.54
+
+- name: Laag inkomen, terugbetaling
+  reference: tests/test_gezin_netto.catala_en#TestLaagInkomen
+  period: 2026
+  calculation: NettoGezin
+  input:
+    huishouden:
+      AlleenstaandeOuder: {beroepsinkomsten: 14000}
+    kinderen:
+      - groeipakket: {geboortedatum: 2023-06-01}
+  output:
+    belasting: -960
+    gezinsbijslag_per_jaar: 2686.32
+    beschikbaar_inkomen: 17646.32
