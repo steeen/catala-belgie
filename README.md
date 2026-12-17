@@ -164,6 +164,15 @@ Catala te kennen. Om te voorkomen dat de YAML en de modellen uit elkaar
 lopen, zet `tools/gevallen.py` elk YAML-bestand om naar een Catala-test die
 `clerk test` meedraait. De types haalt het script uit de Catala-declaraties.
 
+Een deel van de regels (de personenbelasting voor alleenstaanden, de
+opcentiemen en de gemeentebelasting) staat ook in **OpenFisca**, in
+[`openfisca/`](openfisca/). Die implementatie slaagt voor dezelfde 31
+neutrale testgevallen, en op 60.000 willekeurige situaties geven Catala en
+OpenFisca overal tot op de cent hetzelfde bedrag. Onderweg bleek dat
+OpenFisca kommagetallen als float32 bewaart, waarin boven ongeveer 65.000
+euro geen centen meer passen; de OpenFisca-versie rekent daarom in hele
+centen.
+
 Om te controleren dat de tests echt fouten vangen, zijn er bewust fouten in
 de modellen ingebouwd: eerst negen (een verkeerd tarief, een verschoven
 schijfgrens, de Franse reserveregel, ...), daarna twaalf in het deel over
@@ -264,9 +273,8 @@ clerk run tests/test_erfrecht_reserve.catala_en --scope=TestDrieKinderen
   toevoegen zodra ze in een officiële bron na te kijken zijn.
 - Meer Belgische tegenhangers van de Franse voorbeelden: minimumloon (GGMMI)
   en huurpremie.
-- Dezelfde regels in [OpenFisca](https://openfisca.org) uitwerken en de
-  uitkomsten van beide implementaties tegen elkaar testen, met de neutrale
-  testgevallen in `tests/gevallen/` als gemeenschappelijke basis.
+- De OpenFisca-implementatie uitbreiden met de gemeenschappelijke aanslag
+  en het Groeipakket.
 
 Opmerkingen en correcties zijn welkom via een issue.
 

@@ -1,0 +1,39 @@
+basisbedrag:
+  description: Basisbedrag van de belastingvrije som, art. 131 WIB 92
+  values: {2026-01-01: 11550}
+toeslag_kinderen:
+  description: Toeslag voor 0, 1, 2, 3 en 4 (gewogen) kinderen, art. 132 WIB 92
+  values: {2026-01-01: [0, 2130, 5130, 11440, 18510]}
+toeslag_kinderen_per_extra_kind:
+  description: Toeslag per kind boven het vierde, art. 132 WIB 92
+  values: {2026-01-01: 7070}
+toeslag_jonger_dan_drie:
+  description: Toeslag per kind jonger dan drie zonder kinderopvang, art. 132, 6° WIB 92
+  values: {2026-01-01: 740}
+toeslag_alleenstaande_ouder:
+  description: Toeslag voor een alleenstaande met kinderen ten laste, art. 133, eerste lid
+  values: {2026-01-01: 1980}
+bijkomende_toeslag:
+  description: Bijkomende toeslag voor een alleenstaande ouder, art. 133, tweede lid
+  values: {2026-01-01: 1290}
+bijkomende_toeslag_ondergrens:
+  description: Belastbaar inkomen tot waar de bijkomende toeslag volledig is
+  values: {2026-01-01: 19720}
+bijkomende_toeslag_bovengrens:
+  description: Belastbaar inkomen vanaf waar geen bijkomende toeslag meer
+  values: {2026-01-01: 24990}
+bijkomende_toeslag_minimum_beroepsinkomsten:
+  description: Minimale netto-beroepsinkomsten voor de bijkomende toeslag
+  values: {2026-01-01: 4200}
+maximum_krediet_per_kind:
+  description: Maximum van het terugbetaalbaar krediet per (gewogen) kind, art. 134, § 3
+  values: {2026-01-01: 550}
+minimaal_krediet_per_kind:
+  description: Minimaal krediet per kind bij leeflonen, art. 41 wet van 15 juli 2026
+  values: {2026-01-01: 425}
+minimaal_krediet_drempel_leeflonen:
+  description: Minimum aan leeflonen voor het minimale krediet
+  values: {2026-01-01: 7104}
+minimaal_krediet_maximum_kinderen:
+  description: Hoogstens zoveel (gewogen) kinderen voor het minimale krediet
+  values: {2026-01-01: 2}

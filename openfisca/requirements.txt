@@ -1,0 +1,2 @@
+OpenFisca-Core==46.1.1
+PyYAML>=6
